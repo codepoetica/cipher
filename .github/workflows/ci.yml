@@ -1,0 +1,113 @@
+name: CI
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+
+jobs:
+  frontend:
+    name: 前端 check + build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+
+  backend:
+    name: Rust 测试
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 安装 Tauri 系统依赖
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: 构建 nm-host 并生成 externalBin 后缀副本
+        run: |
+          (cd src-tauri && cargo build -p nm-host --release)
+          TRIPLE=$(rustc -vV | tr -d '\r' | sed -n 's/^host: //p')
+          cp src-tauri/target/release/nm-host "src-tauri/target/release/nm-host-${TRIPLE}"
+      - run: cargo check --all-targets --manifest-path src-tauri/Cargo.toml
+      - run: cargo test --all-targets --manifest-path src-tauri/Cargo.toml
+
+  macos-check:
+    name: macOS check + test
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: 构建 nm-host 并生成 externalBin 后缀副本
+        run: |
+          (cd src-tauri && cargo build -p nm-host --release)
+          TRIPLE=$(rustc -vV | tr -d '\r' | sed -n 's/^host: //p')
+          cp src-tauri/target/release/nm-host "src-tauri/target/release/nm-host-${TRIPLE}"
+      - run: cargo check --all-targets --tests --manifest-path src-tauri/Cargo.toml
+      - run: cargo test --manifest-path src-tauri/Cargo.toml
+
+  tauri-build:
+    name: Tauri 桌面打包（Windows）
+    runs-on: windows-latest
+    needs: [frontend, backend]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - name: 构建 nm-host 并生成 externalBin 后缀副本
+        shell: bash
+        run: |
+          (cd src-tauri && cargo build -p nm-host --release)
+          TRIPLE=$(rustc -vV | tr -d '\r' | sed -n 's/^host: //p')
+          cp src-tauri/target/release/nm-host.exe "src-tauri/target/release/nm-host-${TRIPLE}.exe"
+      # Windows runner 上 cargo test 的测试 exe 加载即失败（STATUS_ENTRYPOINT_NOT_FOUND，
+      # 且 exe 位于 build/<pkg>/<hash>/out 而非 deps/；已试过把匹配的 WebView2Loader.dll
+      # 复制到 exe 旁仍无效）。Windows 以编译级覆盖为准（--all-targets --tests 含全部
+      # #[cfg(test)] 代码的类型检查），测试执行由 ubuntu / macOS job 承担。
+      - run: cargo check --all-targets --tests --manifest-path src-tauri/Cargo.toml
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          args: --verbose
+
+  extension-matrix:
+    name: 扩展跨版本矩阵（Chrome 113/122/123/latest）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - run: npm ci
+      - name: 缓存 Chrome for Testing
+        uses: actions/cache@v4
+        with:
+          path: .chrome-for-testing
+          key: cft-${{ hashFiles('scripts/extension-matrix.mjs') }}
+      - run: npm run test:extension-matrix

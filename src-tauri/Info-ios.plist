@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>密语需要使用本地网络以加载应用资源和服务</string>
+    <key>NSFaceIDUsageDescription</key>
+    <string>密语需要使用 Face ID 验证身份，以保护密码的查看与填充</string>
+    <key>NSBonjourServices</key>
+    <array/>
+</dict>
+</plist>

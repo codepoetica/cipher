@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- 应用图标源：界面 Logo.svelte 的 seal（转盘+解构「密」字）置于紫色渐变圆角底。
+       背景占画布 92%（四周 4% 安全边距）→ 避免 dock 里图形贴满显得大一圈。
+       本机无 librsvg，SVG→PNG 会退化为黑块——实际光栅化由 scripts/gen-icon.mjs 完成（同款几何）。
+     改图形请编辑 scripts/gen-icon.mjs 后重跑：node scripts/gen-icon.mjs && npm run tauri icon src-tauri/icons/icon-1024.png -->
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8577f0"/>
+      <stop offset="0.55" stop-color="#6a5ce0"/>
+      <stop offset="1" stop-color="#4c1d95"/>
+    </linearGradient>
+  </defs>
+  <rect x="41" y="41" width="942" height="942" rx="210" fill="url(#bg)"/>
+  <g transform="translate(221 221) scale(9.09)" fill="none" stroke="#ffffff">
+    <circle cx="32" cy="32" r="27.5" stroke-width="3" stroke-linecap="round" stroke-dasharray="150 22.8" transform="rotate(-55 32 32)" opacity="0.9"/>
+    <circle cx="52.5" cy="12.5" r="2.8" fill="#ffffff" stroke="none"/>
+    <g stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="20.5" y1="24.5" x2="43.5" y2="24.5"/>
+      <line x1="24.5" y1="19" x2="24.5" y2="22"/>
+      <path d="M43.5 24.5 a7.2 7.2 0 0 1 -5.6 6.2"/>
+      <line x1="27" y1="35.5" x2="27" y2="43"/>
+      <line x1="32" y1="35.5" x2="32" y2="45.5"/>
+      <line x1="37" y1="35.5" x2="37" y2="43"/>
+      <path d="M27.5 45 q4.5 4.5 9 0"/>
+    </g>
+    <circle cx="13.5" cy="46.5" r="2.2" fill="#ffffff" fill-opacity="0.85" stroke="none"/>
+    <circle cx="13.5" cy="51.5" r="2.2" fill="#ffffff" fill-opacity="0.85" stroke="none"/>
+    <circle cx="18" cy="51.5" r="2.2" fill="#ffffff" fill-opacity="0.85" stroke="none"/>
+  </g>
+</svg>

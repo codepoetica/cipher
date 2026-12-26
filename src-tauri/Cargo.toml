@@ -1,0 +1,89 @@
+[package]
+name = "tauri-app"
+version = "1.2.38"
+description = "A Tauri App"
+authors = ["hexdrift"]
+edition = "2021"
+
+[workspace]
+members = ["nm-host"]
+
+# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
+
+[lib]
+# The `_lib` suffix may seem redundant but it is necessary
+# to make the lib name unique and wouldn't conflict with the bin name.
+# This seems to be only an issue on Windows, see https://github.com/rust-lang/cargo/issues/8519
+name = "tauri_app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = ["tray-icon", "macos-private-api"] }
+tauri-plugin-opener = "2"
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-notification = "2"
+tauri-plugin-autostart = "2"
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+argon2 = "0.5.3"
+aes-gcm = { version = "0.10", features = ["zeroize"] }
+rand = "0.8"
+keyring = "4"
+csv = "1.4.0"
+thiserror = "2.0.19"
+uuid = { version = "1.24.0", features = ["v4"] }
+totp-rs = "5"
+hmac = "0.12"
+sha1 = "0.10"
+hex = "0.4"
+zeroize = "1"
+url = "2"
+sha2 = "0.10"
+pinyin = "0.10"
+arboard = "3"
+reqwest = { version = "0.12" }
+native-tls = "0.2"
+base64 = "0.22"
+libc = "0.2"
+# 密钥柜（2026-08-28）：OpenSSH 私钥解析；encryption 特性解出带口令键（0.6 默认不开）
+ssh-key = { version = "0.6", features = ["encryption"] }
+tokio = { version = "1", features = ["net", "rt", "sync", "macros"] }
+
+[target.'cfg(not(target_os = "ios"))'.dependencies]
+rfd = "0.17.2"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.58", features = [
+  "Security_Credentials_UI",
+  "Win32_System_Com",
+  "Win32_Foundation",
+  "Win32_System_Pipes",
+  "Win32_System_Threading",
+  "Win32_System_IO",
+  "Win32_Storage_FileSystem",
+  "Win32_Security",
+] }
+
+# macOS Touch ID 生物验证（objc2 直接调用 LocalAuthentication 框架）
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-foundation = "0.3"
+block2 = "0.6"
+
+# iOS 需要 apple-native-keyring-store 的 protected 特性
+[target.'cfg(target_os = "ios")'.dependencies]
+apple-native-keyring-store = { version = "1", features = ["protected"] }
+# iOS Face ID 门控（iOS-3 2026-08-29）：插件构建脚本自动把其 Swift 包编译进静态库
+# （与 notification 插件同机制，无需改 Xcode 工程/Podfile）；crate 整体 #![cfg(mobile)]，
+# 桌面 target 不引入。objc2 供 iOS 生命周期（UIApplication 状态）探测，与 macOS 同款。
+tauri-plugin-biometric = "2.3.2"
+objc2 = "0.6"
+
+[dev-dependencies]
+sha1 = "0.10"
+tempfile = "3"
+

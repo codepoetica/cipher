@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div id="app">
+    <div class="header">
+      <span class="logo">🔑</span>
+      <span class="title">密语 · Cipher</span>
+    </div>
+    <div class="status-bar" id="status">未连接</div>
+    <button id="unlock-btn" class="unlock-btn" hidden>🔓 使用 Touch ID 解锁</button>
+    <div id="current-site" class="site-section">
+      <div class="site-heading" id="site-heading">当前站点</div>
+      <div id="site-results"></div>
+    </div>
+    <input type="text" id="search" placeholder="搜索全部条目..." />
+    <div id="results"></div>
+    <div class="footer">
+      <button id="lock-btn">🔒 锁定保险库</button>
+    </div>
+  </div>
+  <script type="module" src="src/popup.js"></script>
+</body>
+</html>
