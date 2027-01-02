@@ -112,6 +112,10 @@ html {
   --glass-ring: color-mix(in srgb, var(--border) 55%, transparent);
   --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.28), 0 2px 8px rgba(0, 0, 0, 0.18);
   --glass-noise-opacity: 0.035;
+  /* Unlock「保险库之门」场景令牌（深色基准；亮色在主题块覆盖） */
+  --unlock-noise-opacity: 0.05;
+  --unlock-glow: rgba(74, 226, 205, 0.13);
+  --unlock-vignette: rgba(2, 6, 16, 0.55);
   --anim-entry-duration: 0.35s;
   --anim-entry-easing: cubic-bezier(0.16, 1, 0.3, 1);
   --anim-entry-scale: 0.96;
@@ -214,6 +218,10 @@ html {
   --glass-ring: color-mix(in srgb, var(--border) 55%, transparent);
   --glass-shadow: 0 12px 40px rgba(31, 38, 60, 0.12), 0 2px 8px rgba(31, 38, 60, 0.08);
   --glass-noise-opacity: 0.035;
+  /* Unlock 场景（亮色覆盖）：噪声更淡、辉光转深绿低透明、暗角改浅色收边 */
+  --unlock-noise-opacity: 0.035;
+  --unlock-glow: rgba(4, 120, 87, 0.1);
+  --unlock-vignette: rgba(15, 23, 42, 0.1);
   --grid-line: rgba(17, 24, 39, 0.05);
   --seal-deep: #115e59;
 }
@@ -519,8 +527,42 @@ select:focus-visible {
   font-size: 13px;
 }
 
+/* Unlock 门面场景层（组件根级兄弟节点；.unlock 有 backdrop-filter 会囚禁 fixed 后代，
+   故场景不放进面板内。不透明底遮盖 ambient 光斑，令牌随主题切换） */
+.unlock-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--bg);
+  overflow: hidden;
+}
+.unlock-noise {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: var(--unlock-noise-opacity);
+}
+.scene-glow {
+  position: absolute;
+  left: 50%;
+  top: 6%;
+  width: 520px;
+  height: 340px;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, var(--unlock-glow), transparent 72%);
+}
+.scene-vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 90% at 50% 40%, transparent 55%, var(--unlock-vignette) 100%);
+}
+
 /* 解锁页 */
 .unlock {
+  position: relative;
+  z-index: 1;
   width: min(360px, 92vw);
   margin: 12vh auto;
   padding: 34px 30px;
@@ -542,6 +584,82 @@ select:focus-visible {
   flex-direction: column;
   gap: 12px;
 }
+/* 门面入场：表单卡错峰上浮一次（reduced-motion 降级） */
+.unlock .unlock-card {
+  border-radius: 14px;
+  animation: card-in 0.45s var(--anim-entry-easing, ease) 0.08s both;
+}
+/* §6.2 输入玻璃分层：inset 高光 + field 底（门面输入控件先行，全局输入打磨另行安排） */
+.unlock-card input {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  background: var(--field);
+}
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .unlock .unlock-card { animation: none; }
+}
+/* 生物识别主按钮：场景化渐变（Global Constraints 白名单内） */
+.unlock .btn-biometric {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 12px;
+  border: none;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #fff;
+  background: linear-gradient(180deg, #0d9668, #047857);
+  box-shadow: 0 6px 18px rgba(4, 120, 87, 0.35);
+  cursor: pointer;
+}
+.unlock .btn-biometric:hover { filter: brightness(1.06); }
+.unlock .btn-biometric:disabled { opacity: 0.5; cursor: default; }
+.unlock .biometric-icon { width: 16px; height: 16px; }
+.unlock .unlock-or {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-disabled);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+}
+.unlock .unlock-or::before,
+.unlock .unlock-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+.unlock .caps-hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--warn);
+}
+.unlock .unlock-links {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+}
+.unlock .unlock-link-row { display: flex; justify-content: center; }
+.unlock .unlock-link {
+  background: none;
+  border: none;
+  padding: 4px 8px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  cursor: pointer;
+}
+.unlock .unlock-link:hover { color: var(--text); text-decoration: underline; }
+.unlock .unlock-link.link-danger { color: var(--text-muted); }
+.unlock .unlock-link.link-danger:hover { color: var(--danger); text-decoration: underline; }
 /* F33：恢复码输入掩码 —— wrapper 相对定位，切换按钮贴输入框右侧 */
 .unlock .recover-input-wrap {
   position: relative;
@@ -616,8 +734,8 @@ select:focus-visible {
 /* logo 展示：仅保留一次性弹入（logo-pop），永动光环/呼吸光晕已按 §7 删除 */
 .unlock .logo-stage {
   position: relative;
-  width: 84px;
-  height: 84px;
+  width: 120px;
+  height: 120px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -625,8 +743,8 @@ select:focus-visible {
 .unlock .logo {
   position: relative;
   z-index: 1;
-  width: 52px;
-  height: 52px;
+  width: 84px;
+  height: 84px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -834,6 +952,10 @@ main.app-shell.desktop > .content-slot {
   display: flex;
   flex-direction: column;
 }
+/* 解锁场景(fixed z0)与标题栏同为后绘层级会盖住窗口控制钮；抬标题栏到场景之上 */
+main.app-shell.desktop > .titlebar {
+  z-index: 2;
+}
 main.app-shell.desktop .main {
   flex: 1;
   min-height: 0;
@@ -996,6 +1118,33 @@ html.accent-transition *::after {
   transition: background var(--motion-fast) var(--ease-standard), color var(--motion-fast) var(--ease-standard);
 }
 .sidebar .foot-btn:hover { background: var(--surface-hover); color: var(--text); }
+/* 品牌锚点（首页重设计）：印章 + 渐变字标，纯展示 */
+.sidebar .sidebar-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 8px 12px;
+}
+.sidebar .brand-cn {
+  font-family: var(--font-seal);
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0.24em;
+  text-indent: 0.24em;
+  background: linear-gradient(120deg, var(--text) 30%, var(--accent) 130%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  line-height: 1;
+}
+/* 导航分组标签：纯视觉层级，不参与路由 */
+.sidebar .nav-label {
+  font-size: 9px;
+  letter-spacing: 0.24em;
+  text-indent: 0.24em;
+  color: var(--text-disabled);
+  padding: 10px 8px 4px;
+}
 .sidebar .lock-btn {
   margin-top: 6px;
   display: flex;
@@ -1181,7 +1330,7 @@ html.accent-transition *::after {
 .head-left .count {
   color: var(--text-secondary);
   font-size: 12px;
-  font-family: var(--font-ui);
+  font-family: var(--font-mono);
   background: var(--surface);
   border: 1px solid var(--border);
   padding: 2px 10px;
@@ -1209,6 +1358,27 @@ html.accent-transition *::after {
 .search-box input {
   width: 100%;
   padding-left: 36px;
+  padding-right: 52px;
+}
+/* ⌘F 快捷键提示（首页重设计）：mono 小字，贴输入框右侧 */
+.search-kbd {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-disabled);
+  pointer-events: none;
+}
+.search-kbd kbd {
+  font-family: inherit;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0 4px;
 }
 /* 3.1 搜索聚焦提示条：显示可搜字段与过滤词 */
 .search-anchor {
@@ -1773,6 +1943,7 @@ html.accent-transition *::after {
   flex: none;
 }
 .entry-url {
+  font-family: var(--font-mono);
   color: var(--text-muted);
   text-decoration: none;
   overflow: hidden;
@@ -2159,6 +2330,11 @@ html.accent-transition *::after {
 .empty-actions .btn-primary,
 .empty-actions .btn-secondary {
   flex: 0 0 auto;
+}
+/* 新建 CTA 渐变（首页重设计）：渐变仅限场景化主按钮（白名单），空库引导 CTA 是其中之一 */
+.empty-actions .btn-primary {
+  background: linear-gradient(180deg, #0d9668, #047857);
+  box-shadow: 0 6px 18px rgba(4, 120, 87, 0.35);
 }
 .empty-dest {
   margin-top: -4px;

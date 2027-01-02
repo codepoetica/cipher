@@ -1,5 +1,12 @@
+<script lang="ts" module>
+  // 模块级自增序号：多实例同页时渐变 id 唯一，避免 url(#seal-grad) 跨实例错引
+  let sealSeq = 0;
+</script>
+
 <script lang="ts">
   import sealMi from "$lib/brand/seal-mi.json";
+
+  const uid = ++sealSeq;
 
   let {
     size = 40,
@@ -26,7 +33,7 @@
     xmlns="http://www.w3.org/2000/svg"
   >
     <defs>
-      <linearGradient id="seal-grad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <linearGradient id={`seal-grad-u${uid}`} x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
         <stop offset="0" stop-color="var(--accent)" />
         <stop offset="0.55" stop-color="var(--accent-hover)" />
         <stop offset="1" stop-color="var(--seal-deep, #0f766e)" />
@@ -38,7 +45,7 @@
       cx="32"
       cy="32"
       r="27.5"
-      stroke="url(#seal-grad)"
+      stroke={`url(#seal-grad-u${uid})`}
       stroke-width="2"
       stroke-linecap="round"
       stroke-dasharray="150 22.8"
@@ -50,7 +57,7 @@
     <circle cx="52.5" cy="12.5" r="2.1" fill="var(--accent)" />
 
     <!-- 小篆「密」：渐变填充（随主题；透明底上禁纯白） -->
-    <path d={sealMi.d} fill="url(#seal-grad)" />
+    <path d={sealMi.d} fill={`url(#seal-grad-u${uid})`} />
   </svg>
 
   <!-- 文字块：「密语」渐变 + CIPHER 宽字距副标 -->

@@ -138,3 +138,80 @@ describe("锁定态生成器入口", () => {
     expect(screen.queryByRole("button", { name: "密码生成器" })).toBeNull();
   });
 });
+
+describe("Unlock 门面改造", () => {
+  function readyUnlock() {
+    mocks.helloEnabled.mockResolvedValue(true);
+    mocks.getSettings.mockResolvedValue({ mfa_enabled: false });
+  }
+
+  it("1 生物识别就绪时 Touch ID 为主按钮且位于主密码输入之前", async () => {
+    readyUnlock();
+    renderUnlock();
+    const btn = await screen.findByRole("button", { name: "生物识别解锁" });
+    const input = await screen.findByPlaceholderText("请输入主密码解锁");
+    expect(btn.compareDocumentPosition(input) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("2 MFA 或未就绪时不渲染 Touch ID 主按钮", async () => {
+    const r1 = renderUnlock(); // helloEnabled=false（beforeEach 默认）
+    await r1.findByPlaceholderText("请输入主密码解锁");
+    expect(screen.queryByRole("button", { name: "生物识别解锁" })).toBeNull();
+    r1.unmount();
+
+    readyUnlock();
+    mocks.getSettings.mockResolvedValue({ mfa_enabled: true });
+    const r2 = renderUnlock();
+    // 等 MFA 提示渲染（表单已就绪的强信号），再断言无生物识别主按钮——避免对首个渲染的空转断言
+    await r2.findByText(/已开启双重验证/);
+    expect(screen.queryAllByRole("button", { name: "生物识别解锁" }).length).toBe(0);
+  });
+
+  it("2b create 模式主按钮不因生物识别就绪降级", async () => {
+    mocks.hasVault.mockResolvedValue(false);
+    readyUnlock();
+    renderUnlock();
+    const btn = await screen.findByRole("button", { name: "创建并解锁" });
+    expect(btn.className).toMatch(/btn-primary/);
+    expect(btn.className).not.toMatch(/btn-secondary/);
+  });
+
+  it("3 create 模式输入即显示强度", async () => {
+    mocks.hasVault.mockResolvedValue(false);
+    const { container } = renderUnlock();
+    const pw = await screen.findByPlaceholderText(/主密码（≥8 位）/);
+    expect(container.querySelector(".strength-label")).toBeNull(); // 未输入时无强度条
+    await typePassword(pw, "abc123");
+    expect(container.querySelector(".strength-label")).toBeTruthy(); // StrengthMeter 现有类名
+  });
+
+  it("4 解锁失败后焦点回主密码输入框", async () => {
+    readyUnlock();
+    mocks.unlock.mockRejectedValueOnce("密码错误");
+    renderUnlock();
+    const pw = (await screen.findByPlaceholderText("请输入主密码解锁")) as HTMLInputElement;
+    await typePassword(pw, "wrong-password");
+    await fireEvent.click(screen.getByRole("button", { name: /^解锁$/ }));
+    await screen.findByText("密码错误");
+    // error 文案先于 catch 尾部的 focus() 渲染（中间隔 refreshStatus await），等待焦点落定
+    await waitFor(() => expect(document.activeElement).toBe(pw));
+  });
+
+  it("5 CapsLock 开启显示提示", async () => {
+    readyUnlock();
+    renderUnlock();
+    const pw = await screen.findByPlaceholderText("请输入主密码解锁");
+    // jsdom 无法构造 CapsLock 修饰态：以带 getModifierState 的自定义事件对象派发（须冒泡到 form）
+    await fireEvent(pw, Object.assign(new Event("keydown", { bubbles: true }), { getModifierState: () => true }));
+    expect(await screen.findByText(/大写锁定/)).toBeTruthy();
+  });
+
+  it("6 危险操作与工具为文字链接且分行隔离", async () => {
+    readyUnlock();
+    renderUnlock();
+    const danger = await screen.findByRole("button", { name: /忘记主密码/ });
+    const tool = screen.getByRole("button", { name: "密码生成器" });
+    expect(danger.closest("div")!).not.toBe(tool.closest("div")!);
+    expect(danger.className).toMatch(/link-danger/);
+  });
+});

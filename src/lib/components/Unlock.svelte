@@ -3,6 +3,7 @@
   import { api } from "$lib/api";
   import Icon from "$lib/components/common/Icon.svelte";
   import Logo from "$lib/components/common/Logo.svelte";
+  import StrengthMeter from "$lib/components/common/StrengthMeter.svelte";
   import { estimateStrength } from "$lib/password-strength";
   import {
     groupRecoveryCode,
@@ -52,6 +53,9 @@
    *  主密码输入同样提供显隐切换（pages/unlock.md password-toggle）。 */
   let recoveryVisible = $state(false);
   let passwordVisible = $state(false);
+  /** 门面动线：失败后焦点回归目标；CapsLock 开启提示 */
+  let passwordInput = $state<HTMLInputElement>();
+  let capsLockOn = $state(false);
   const recoveryCodeClean = $derived(normalizeRecoveryCode(recoveryCodeRaw));
   const recoveryCodeDisplay = $derived(groupRecoveryCode(recoveryCodeClean));
   const recoveryBadChars = $derived(invalidRecoveryChars(recoveryCodeRaw));
@@ -151,6 +155,7 @@
       error = String(e);
       await refreshStatus();
       if (failedAttempts > 0 && lockoutRemaining === 0) error = "";
+      passwordInput?.focus(); // 动线：失败即回焦，省一次点击
     } finally {
       if (stageActive(gen)) unlockStage = "idle";
     }
@@ -167,6 +172,7 @@
     } catch (e) {
       if (!stageActive(gen)) return;
       error = String(e);
+      passwordInput?.focus(); // 生物识别取消/失败同样回焦
     } finally {
       if (stageActive(gen)) unlockStage = "idle";
     }
@@ -219,10 +225,23 @@
   }
 </script>
 
+<!-- 门面场景层：固定全视口、不透明底遮盖 ambient 光斑；纯静态，pointer-events 关闭。
+     必须是 .unlock 的兄弟节点——.unlock 有 backdrop-filter，会成为 fixed 后代的包含块 -->
+<div class="unlock-scene" aria-hidden="true">
+  <svg class="unlock-noise" xmlns="http://www.w3.org/2000/svg">
+    <filter id="unlock-noise-filter">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+    </filter>
+    <rect width="100%" height="100%" filter="url(#unlock-noise-filter)" />
+  </svg>
+  <div class="scene-glow"></div>
+  <div class="scene-vignette"></div>
+</div>
 <div class="unlock">
   <div class="brand">
     <div class="logo-stage">
-      <div class="logo"><Logo size={52} showWord={false} /></div>
+      <div class="logo"><Logo size={84} showWord={false} /></div>
     </div>
     <h1 class="wordmark-line">
       <span class="cn">密语</span>
@@ -232,16 +251,23 @@
     <p class="unlock-tagline">本地加密 · 全程离线</p>
   </div>
   {#if ready}
+  <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+  <!-- form 级 keydown 仅用于 CapsLock 检测（键盘事件本就发生在表单输入控件上），不引入任何非交互语义 -->
   <form
+    class="unlock-card"
     onsubmit={(e) => {
       e.preventDefault();
       if (mode === "recover") void submitRecover();
       else void submit();
     }}
+    onkeydown={(e) => { capsLockOn = e.getModifierState?.("CapsLock") ?? capsLockOn; }}
   >
-    {#if mode === "create"}
+       {#if mode === "create"}
       <p class="subtitle">创建主密码开始使用</p>
       <input type="password" bind:value={password} oninput={clearError} placeholder="主密码（≥8 位）" />
+      {#if password.length > 0}
+        <StrengthMeter value={password} />
+      {/if}
       <input type="password" bind:value={confirm} oninput={clearError} placeholder="确认主密码" />
     {:else if mode === "recover"}
       <p class="subtitle">使用恢复码重置主密码</p>
@@ -279,13 +305,20 @@
       <input type="password" bind:value={recoveryPassword} oninput={clearError} placeholder="新主密码（≥8 位）" />
       <input type="password" bind:value={recoveryConfirm} oninput={clearError} placeholder="确认新主密码" />
     {:else}
+      {#if helloReady && !mfaEnabled}
+        <button class="btn-biometric" type="button" onclick={helloUnlock} disabled={busy || lockoutRemaining > 0}>
+          <svg class="biometric-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M7 11a5 5 0 0 1 10 0v1" />
+            <path d="M5 13a7 7 0 0 1 1.5-4.4M19 13a7 7 0 0 0-1.5-4.4" />
+            <path d="M12 11v5" />
+            <path d="M9 13.5A3.5 3.5 0 0 1 12 10a3.5 3.5 0 0 1 3 3.5V15" />
+          </svg>
+          生物识别解锁
+        </button>
+        <div class="unlock-or">或</div>
+      {/if}
       <div class="recover-input-wrap">
-        <input
-          type={passwordVisible ? "text" : "password"}
-          bind:value={password}
-          oninput={clearError}
-          placeholder="请输入主密码解锁"
-        />
+        <input bind:this={passwordInput} type={passwordVisible ? "text" : "password"} bind:value={password} oninput={clearError} placeholder="请输入主密码解锁" />
         <button
           class="btn-ghost btn-icon recover-toggle"
           type="button"
@@ -315,7 +348,7 @@
       <!-- 等待中保持可点（取消）：代际守卫保证迟到的恢复结果作废 -->
       <button class="btn-ghost" type="button" onclick={backToUnlock}>返回解锁</button>
     {:else}
-      <button class="btn-primary" type="submit" disabled={busy || lockoutRemaining > 0}>
+      <button class={mode === "unlock" && helloReady && !mfaEnabled ? "btn-secondary" : "btn-primary"} type="submit" disabled={busy || lockoutRemaining > 0}>
         {busy
           ? (unlockStage === "verifying"
               ? "验证中…"
@@ -323,27 +356,24 @@
           : mode === "create" ? "创建并解锁" : mfaEnabled ? "双重验证解锁" : "解锁"}
       </button>
     {/if}
-    {#if mode === "unlock" && helloReady && !mfaEnabled}
-      <button
-        class="btn-secondary"
-        type="button"
-        onclick={helloUnlock}
-        disabled={busy || lockoutRemaining > 0}
-      >
-        使用生物识别解锁
-      </button>
+    {#if capsLockOn}
+      <div class="caps-hint" role="status"><Icon name="alert" size={12} /><span>大写锁定已开启</span></div>
     {/if}
-    {#if mode === "unlock"}
-      <button class="btn-ghost" type="button" onclick={() => { cancelInFlight(); mode = "recover"; error = ""; }}>
-        忘记主密码？使用恢复码重置
-      </button>
-    {/if}
-    {#if mode !== "recover"}
-      <!-- 锁定/创建态也可用：生成是纯本地算法，不涉保险库；存入经页面级锁定弹窗续接（spec ②） -->
-      <button class="btn-ghost" type="button" onclick={() => onOpenGenerator?.()}>
-        密码生成器
-      </button>
-    {/if}
+    <div class="unlock-links">
+      {#if mode !== "recover"}
+        <!-- 锁定/创建态也可用：生成是纯本地算法，不涉保险库；存入经页面级锁定弹窗续接（spec ②） -->
+        <div class="unlock-link-row">
+          <button class="unlock-link" type="button" onclick={() => onOpenGenerator?.()}>密码生成器</button>
+        </div>
+      {/if}
+      {#if mode === "unlock"}
+        <div class="unlock-link-row">
+          <button class="unlock-link link-danger" type="button" onclick={() => { cancelInFlight(); mode = "recover"; error = ""; }}>
+            忘记主密码？使用恢复码重置
+          </button>
+        </div>
+      {/if}
+    </div>
   </form>
   {:else}
     <div class="unlock-pending" role="status">

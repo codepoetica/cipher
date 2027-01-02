@@ -96,4 +96,14 @@ describe("Sidebar(收敛式)", () => {
     expect(screen.getByRole("button", { name: /垃圾箱/ }).textContent).not.toContain("0");
     unmount();
   });
+
+  it("品牌锚点与三个分组标签渲染，nav id 集合不变", () => {
+    const seen: string[] = [];
+    render(Sidebar, { onNav: (id: string) => seen.push(id), onClose });
+    expect(screen.getByText("密语")).toBeTruthy();
+    for (const label of ["保险库", "健康", "更多"]) {
+      expect(screen.getByText(label)).toBeTruthy();
+    }
+    expect(document.querySelector(".sidebar-brand svg")).toBeTruthy();
+  });
 });

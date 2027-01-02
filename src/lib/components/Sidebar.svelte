@@ -1,6 +1,7 @@
 <!-- src/lib/components/Sidebar.svelte -->
 <script lang="ts">
   import Icon from "$lib/components/common/Icon.svelte";
+  import Logo from "$lib/components/common/Logo.svelte";
 
   let {
     activeId = "vault",
@@ -49,7 +50,13 @@
   <button type="button" class="drawer-close" title="关闭导航" aria-label="关闭导航" onclick={onClose}>
     <Icon name="x" size={16} />
   </button>
+  <!-- 品牌锚点：印章 + 「密语」渐变字标，纯展示不可点（aria-hidden） -->
+  <div class="sidebar-brand" aria-hidden="true">
+    <Logo size={24} showWord={false} />
+    <span class="brand-cn">密语</span>
+  </div>
   <div class="nav-scroll">
+  <div class="nav-label">保险库</div>
   <button class="nav-btn" class:active={activeId === "vault"} aria-current={activeId === "vault" ? "page" : undefined} onclick={() => nav("vault")}>
     <Icon name="key" size={15} /> 我的密码
   </button>
@@ -59,6 +66,7 @@
   <button class="nav-btn" class:active={activeId === "timemachine"} aria-current={activeId === "timemachine" ? "page" : undefined} onclick={() => nav("timemachine")}>
     <Icon name="rotate-ccw" size={15} /> 时间机器
   </button>
+  <div class="nav-label">健康</div>
   <button class="nav-btn" class:active={activeId === "health"} aria-current={activeId === "health" ? "page" : undefined} onclick={() => nav("health")}>
     <Icon name="shield" size={15} /> 健康报告
     {#if checking}
@@ -67,6 +75,7 @@
       <span class="nav-count">{counts.health}</span>
     {/if}
   </button>
+  <div class="nav-label">更多</div>
   <button class="nav-btn" class:active={activeId === "trash"} aria-current={activeId === "trash" ? "page" : undefined} onclick={() => nav("trash")}>
     <Icon name="archive" size={15} /> 垃圾箱
     {#if counts.trash > 0}<span class="nav-count">{counts.trash}</span>{/if}

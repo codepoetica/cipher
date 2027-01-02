@@ -1,6 +1,8 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import Icon from "$lib/components/common/Icon.svelte";
+  // 快捷键提示文案（与 GeneralPanel 同款判定）
+  const mod = /Mac/i.test(navigator.platform) ? "⌘" : "Ctrl";
   import { HEALTH_WORDS, formatSearchToken, removeSearchToken, searchTokens, type SearchToken } from "$lib/search-syntax";
   import { ENTRY_TEMPLATES } from "$lib/entry-templates";
   import type { HealthReport } from "$lib/types";
@@ -145,6 +147,7 @@
         onfocus={() => (searchFocused = true)}
         onblur={() => (searchFocused = false)}
       />
+      <span class="search-kbd" aria-hidden="true"><kbd>{mod}</kbd>F</span>
     </div>
     <button type="button" class="syntax-help" aria-label="搜索语法速查" title="搜索语法速查" onclick={() => (syntaxOpen = !syntaxOpen)}>
       <span class="syntax-dot">?</span>
