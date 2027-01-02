@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="docs/assets/banner.png" width="700" alt="密语 · Cipher —— 本地加密 · 全程离线 · 开源">
+</div>
+
 # 密语 · Cipher
 
 本地优先的密码管理器。默认全离线、无云、无遥测；泄露检测与 WebDAV 同步为可选联网功能（详见 [SECURITY.md](SECURITY.md) 的「网络行为」）。
