@@ -34,7 +34,7 @@ describe("首页重设计守护", () => {
     expect(CSS).not.toMatch(/--unlock-noise-opacity/);
     expect(CSS).not.toMatch(/\.unlock-noise/);
     // 两个字形场令牌各自深浅成对、且深值大于浅值
-    for (const token of ["--unlock-glyph-opacity", "--glyphfield-opacity"]) {
+    for (const token of ["--unlock-glyph-opacity", "--glyphfield-opacity", "--app-glyph-opacity"]) {
       const pairs = CSS.match(new RegExp(`${token}:\\s*[\\d.]+\\s*;`, "g")) ?? [];
       expect(pairs.length).toBe(2); // 深浅各一处
       const [d, l] = pairs.map((s) => Number(s.match(/([\d.]+)\s*;/)![1]));
@@ -58,13 +58,31 @@ describe("首页重设计守护", () => {
       .filter((f) => readFileSync(f, "utf-8").includes("GlyphField"))
       .filter((f) => !f.includes("common/GlyphField.svelte")); // 组件自身不计
     const rel = hits.map((f) => f.slice(srcDir.length + 1)).sort();
-    expect(rel).toEqual([
+    expect(rel.sort()).toEqual([
       "lib/components/HelpAbout.svelte",
       "lib/components/MainContent.svelte",
       "lib/components/Unlock.svelte",
+      "lib/components/common/SensitiveActionConfirm.svelte",
       "lib/components/health/HealthPanel.svelte",
       "lib/components/quickpanel/QuickPanel.svelte",
+      "lib/components/settings/PasswordGenerator.svelte",
+      "lib/components/settings/Settings.svelte",
+      "lib/components/timemachine/TimeMachine.svelte",
+      "routes/+page.svelte",
     ]);
+  });
+
+  it("四表面字形场接线（背景融入小篆）", () => {
+    for (const [file, seed] of [
+      ["common/SensitiveActionConfirm.svelte", "53"],
+      ["settings/PasswordGenerator.svelte", "59"],
+      ["timemachine/TimeMachine.svelte", "61"],
+      ["settings/Settings.svelte", "67"],
+    ] as const) {
+      const text = readFileSync(resolve(process.cwd(), "src/lib/components", file), "utf-8");
+      expect(text).toContain("GlyphField");
+      expect(text).toContain(`seed={${seed}}`);
+    }
   });
 
   it("三主弹层眉标就位（深化 D2）", () => {
@@ -81,5 +99,16 @@ describe("首页重设计守护", () => {
     expect(CSS).toMatch(/\.modal-head:has\(> \.modal-eyebrow\)\s*\{[^}]*flex-wrap:\s*wrap/);
     const eyebrowRule = CSS.match(/\.modal-eyebrow\s*\{[^}]*\}/)![0];
     expect(eyebrowRule).toMatch(/flex:\s*0\s+0\s+100%/);
+  });
+
+  it("全局画布层接线（背景融入小篆）", () => {
+    // 排除链必须含 .app-glyph-layer（否则 app-shell > :not 规则强制 relative/z1 并破坏 flex 列布局）
+    expect(CSS).toMatch(/\.app-shell > :not\(\.ambient\):not\(\.app-glyph-layer\)/);
+    expect(CSS).toMatch(/\.app-glyph-layer\s*\{[^}]*--glyphfield-opacity:\s*var\(--app-glyph-opacity\)/);
+    // 评审 F3：宿主必须自建包含块（缺失会让字形逃逸到整弹层/盖住头部——F1/F2 根因）
+    expect(CSS).toMatch(/\.settings-head\s*\{[^}]*position:\s*relative/);
+    expect(CSS).toMatch(/\.tm-body\s*\{[^}]*position:\s*relative/);
+    // 宿主选择器一律单类（双类平局会因 import 顺序压过组件 scoped 规则——F1 根因）
+    expect(CSS).not.toMatch(/\.settings-modal \.modal-head > \*/);
   });
 });

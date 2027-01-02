@@ -114,6 +114,8 @@ html {
   --glass-noise-opacity: 0.035;
   /* GlyphField 字形场令牌（深色基准；亮色在主题块覆盖） */
   --glyphfield-opacity: 0.07;
+  /* 全局画布字形层（背景融入小篆）：比面板档更淡，"隐约"而非"图案" */
+  --app-glyph-opacity: 0.05;
   /* 场景化主按钮渐变（评审 M5 令牌化：顶停 #0a815d 对白字对比 ≥4.8:1） */
   --accent-grad: linear-gradient(180deg, #0a815d, var(--accent));
   --accent-glow-shadow: 0 6px 18px rgba(4, 120, 87, 0.35);
@@ -229,6 +231,8 @@ html {
   --glass-noise-opacity: 0.035;
   /* GlyphField 字形场（亮色覆盖） */
   --glyphfield-opacity: 0.05;
+  /* 全局画布字形层（亮色覆盖） */
+  --app-glyph-opacity: 0.035;
   /* Unlock 场景（亮色覆盖）：字形场更淡、辉光转深绿低透明、暗角改浅色收边 */
   --unlock-glyph-opacity: 0.08;
   --unlock-glow: rgba(4, 120, 87, 0.1);
@@ -555,6 +559,17 @@ select:focus-visible {
   /* 门面字形场用专属透明度档(0.12/0.08,高于通用 0.07/0.05)——作用域重定义使组件内
      var(--glyphfield-opacity) 解析为场景档,无需 !important */
   --glyphfield-opacity: var(--unlock-glyph-opacity);
+}
+/* 全局画布字形层（背景融入小篆）：fixed z0，空隙/玻璃面板透出字形，卡片实心自然遮挡；
+   已加入 .app-shell > :not 排除链（同 .ambient 模式）；解锁场景不透明底自行覆盖 */
+.app-glyph-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  color: var(--accent-text);
+  --glyphfield-opacity: var(--app-glyph-opacity);
 }
 /* 字形场由 GlyphField 组件自带定位样式，场景宿主无需额外规则 */
 .scene-glow {
@@ -980,7 +995,7 @@ main.app-shell.desktop .main {
 }
 /* 全屏遮罩（modal/quick）不得被降级：position:fixed/z-index 是浮层语义，
    压成 relative 会在 flex-column 里变成在流项被裁成矮条（生成器锁定态弹窗 bug 根因） */
-.app-shell > :not(.ambient):not(.mascot-layer):not(.pet-panel):not(.pet-panel-backdrop):not(.gallery-backdrop):not(.gallery-modal):not(.modal-backdrop):not(.quick-backdrop) {
+.app-shell > :not(.ambient):not(.app-glyph-layer):not(.mascot-layer):not(.pet-panel):not(.pet-panel-backdrop):not(.gallery-backdrop):not(.gallery-modal):not(.modal-backdrop):not(.quick-backdrop) {
   position: relative;
   z-index: 1;
 }
@@ -1167,6 +1182,24 @@ html.accent-transition *::after {
 .health-summary > * {
   position: relative;
   z-index: 1;
+}
+/* 字形场弹层/面板宿主（背景融入小篆）：同款抬层；弹层不加 overflow:hidden（.modal 滚动兜底承重）。
+   宿主选择器一律单类——双类 (0,2,0) 会平局压过组件 scoped 的 (0,2,0) 且因 import 顺序后胜，
+   把 GlyphField 的 absolute 抬成流内项（评审 F1 根因）；app.css 在 +page 中 import 晚于组件 */
+.generator-modal > *,
+.sa-modal > *,
+.tm-body > *,
+.settings-head > * {
+  position: relative;
+  z-index: 1;
+}
+.settings-head {
+  position: relative;
+  overflow: hidden; /* head 非滚动容器；.settings-modal 已 overflow:hidden，安全 */
+}
+.tm-body {
+  position: relative;
+  overflow: hidden; /* 列滚动发生在内部列，tm-body 本体不滚，衬底钉在顶部 */
 }
 /* 弹层头部 mono 眉标（深化 D2）：与横幅 LOCAL-FIRST 语言同族，装饰元素。
    评审 I1：眉标须独占一行位于标题上方——modal-head 是 flex 行，借 :has 换行（fail-soft，

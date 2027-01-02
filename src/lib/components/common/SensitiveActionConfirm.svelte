@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import Icon from "$lib/components/common/Icon.svelte";
+  import GlyphField from "$lib/components/common/GlyphField.svelte";
   import { api } from "$lib/api";
 
   /**
@@ -88,6 +89,7 @@
     tabindex="-1"
     onclick={(e) => e.stopPropagation()}
   >
+    <GlyphField seed={53} />
     <div class="modal-head">
       <h2>身份确认</h2>
       <button class="btn-icon" title="关闭" onclick={cancel}>

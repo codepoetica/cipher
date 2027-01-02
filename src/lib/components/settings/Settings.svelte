@@ -4,6 +4,7 @@
   import { fade } from "svelte/transition";
   import type { Settings } from "$lib/types";
   import Icon from "$lib/components/common/Icon.svelte";
+  import GlyphField from "$lib/components/common/GlyphField.svelte";
   import AppearancePanel from "./AppearancePanel.svelte";
   import GeneralPanel from "./GeneralPanel.svelte";
   import SecurityPanel from "./SecurityPanel.svelte";
@@ -41,7 +42,8 @@
 <div class="modal-backdrop" out:fade={{ duration: prefersReducedMotion.current ? 0 : 150 }}>
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div class="modal settings-modal" onclick={(e) => e.stopPropagation()}>
-    <div class="modal-head">
+    <div class="modal-head settings-head">
+      <GlyphField seed={67} />
       <div class="modal-eyebrow" aria-hidden="true">SETTINGS · 设置</div>
       <h2>设置</h2>
       <button class="btn-icon settings-nav-toggle" title="分类" aria-label="分类" onclick={() => (mobileNavOpen = !mobileNavOpen)}><Icon name="menu" size={15} /></button>

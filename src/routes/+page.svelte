@@ -17,6 +17,7 @@
   } from "$lib/appearance";
   import type { Settings } from "$lib/types";
   import AmbientLayer from "$lib/components/common/AmbientLayer.svelte";
+  import GlyphField from "$lib/components/common/GlyphField.svelte";
   import Unlock from "$lib/components/Unlock.svelte";
   import MainView from "$lib/components/MainView.svelte";
   import Onboarding from "$lib/components/Onboarding.svelte";
@@ -256,6 +257,8 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <main class="app-shell" class:desktop={isDesktop} onmousemove={poke} onkeydown={poke} onclick={poke}>
+  <!-- 全局画布字形层（背景融入小篆）：排除链成员，z0；解锁场景不透明底自行覆盖 -->
+  <div class="app-glyph-layer" aria-hidden="true"><GlyphField seed={97} density={0.35} /></div>
   <AmbientLayer {settings} onOpenHealth={() => { petHealthTick += 1; }} onOpenGenerator={() => { setTimeout(() => { petGeneratorTick += 1; }, 0); }} onLockGeneratorOpen={() => { lockGeneratorOpen = true; }} onLock={onLock} onUnlock={() => { unlocked = true; manualLock = false; }} onQuickGenerate={(pw) => { unlocked = true; manualLock = false; setTimeout(() => { quickGeneratePassword = pw; }, 0); }} />
   {#if isDesktop && (isMac || isWindows)}
     <TitleBar />

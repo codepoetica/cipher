@@ -2,6 +2,7 @@
   import { onDestroy } from "svelte";
   import { api } from "$lib/api";
   import Icon from "$lib/components/common/Icon.svelte";
+  import GlyphField from "$lib/components/common/GlyphField.svelte";
   import StrengthMeter from "$lib/components/common/StrengthMeter.svelte";
   import { writeClipboard } from "$lib/clipboard";
   import { prefersReducedMotion } from "svelte/motion";
@@ -58,7 +59,8 @@
 
 <div class="modal-backdrop" out:fade={{ duration: prefersReducedMotion.current ? 0 : 150 }}>
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-  <div class="modal" onclick={(e) => e.stopPropagation()}>
+  <div class="modal generator-modal" onclick={(e) => e.stopPropagation()}>
+    <GlyphField seed={59} />
     <div class="modal-head">
       <h2>密码生成器</h2>
       <button class="btn-icon" type="button" title="关闭" aria-label="关闭" onclick={onclose}><Icon name="x" size={15} /></button>

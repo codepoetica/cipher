@@ -3,6 +3,7 @@
   import { api } from "$lib/api";
   import type { SnapshotBrowseView, SnapshotEntryView, SnapshotMetaView } from "$lib/types";
   import Icon from "$lib/components/common/Icon.svelte";
+  import GlyphField from "$lib/components/common/GlyphField.svelte";
 
   let { onclose }: { onclose: () => void } = $props();
 
@@ -163,6 +164,7 @@
     </div>
 
     <div class="tm-body">
+      <GlyphField seed={61} />
       <!-- 左：快照列表 -->
       <div class="tm-list">
         {#if loading}
