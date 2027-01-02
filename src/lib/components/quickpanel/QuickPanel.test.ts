@@ -89,4 +89,9 @@ describe("QuickPanel 复制走后端命令（V47）", () => {
     // 仿冒确认路径只复制、不自动打开站点
     expect(opener.openUrl).not.toHaveBeenCalled();
   });
+
+  it("锁定态背景为字形场", () => {
+    render(QuickPanel, { locked: true, clipboardSeconds: 30, onclose: vi.fn() });
+    expect(document.querySelector(".quick-locked .glyph-field")).toBeTruthy();
+  });
 });

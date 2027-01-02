@@ -112,8 +112,10 @@ html {
   --glass-ring: color-mix(in srgb, var(--border) 55%, transparent);
   --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.28), 0 2px 8px rgba(0, 0, 0, 0.18);
   --glass-noise-opacity: 0.035;
+  /* GlyphField 字形场令牌（深色基准；亮色在主题块覆盖） */
+  --glyphfield-opacity: 0.07;
   /* Unlock「保险库之门」场景令牌（深色基准；亮色在主题块覆盖） */
-  --unlock-noise-opacity: 0.05;
+  --unlock-glyph-opacity: 0.12;
   --unlock-glow: rgba(74, 226, 205, 0.13);
   --unlock-vignette: rgba(2, 6, 16, 0.55);
   --anim-entry-duration: 0.35s;
@@ -218,8 +220,10 @@ html {
   --glass-ring: color-mix(in srgb, var(--border) 55%, transparent);
   --glass-shadow: 0 12px 40px rgba(31, 38, 60, 0.12), 0 2px 8px rgba(31, 38, 60, 0.08);
   --glass-noise-opacity: 0.035;
-  /* Unlock 场景（亮色覆盖）：噪声更淡、辉光转深绿低透明、暗角改浅色收边 */
-  --unlock-noise-opacity: 0.035;
+  /* GlyphField 字形场（亮色覆盖） */
+  --glyphfield-opacity: 0.05;
+  /* Unlock 场景（亮色覆盖）：字形场更淡、辉光转深绿低透明、暗角改浅色收边 */
+  --unlock-glyph-opacity: 0.08;
   --unlock-glow: rgba(4, 120, 87, 0.1);
   --unlock-vignette: rgba(15, 23, 42, 0.1);
   --grid-line: rgba(17, 24, 39, 0.05);
@@ -536,14 +540,11 @@ select:focus-visible {
   pointer-events: none;
   background: var(--bg);
   overflow: hidden;
+  /* 门面字形场用专属透明度档(0.12/0.08,高于通用 0.07/0.05)——作用域重定义使组件内
+     var(--glyphfield-opacity) 解析为场景档,无需 !important */
+  --glyphfield-opacity: var(--unlock-glyph-opacity);
 }
-.unlock-noise {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: var(--unlock-noise-opacity);
-}
+/* 字形场由 GlyphField 组件自带定位样式，场景宿主无需额外规则 */
 .scene-glow {
   position: absolute;
   left: 50%;
@@ -1144,6 +1145,21 @@ html.accent-transition *::after {
   text-indent: 0.24em;
   color: var(--text-disabled);
   padding: 10px 8px 4px;
+}
+/* 字形场消费点宿主（glyph-field spec）：定位上下文 + 场内内容抬层（GlyphField 为首子元素置底） */
+.art-empty,
+.ha-about-brand,
+.quick-locked,
+.health-summary {
+  position: relative;
+  overflow: hidden;
+}
+.art-empty > *,
+.ha-about-brand > *,
+.quick-locked > *,
+.health-summary > * {
+  position: relative;
+  z-index: 1;
 }
 .sidebar .lock-btn {
   margin-top: 6px;

@@ -4,6 +4,7 @@
   import type { Entry, HealthReport } from "$lib/types";
   import { PHISH_KIND_TEXT } from "$lib/types";
   import Icon from "$lib/components/common/Icon.svelte";
+  import GlyphField from "$lib/components/common/GlyphField.svelte";
   import { estimateStrength } from "$lib/password-strength";
   import { prefersReducedMotion } from "svelte/motion";
   import { fade } from "svelte/transition";
@@ -213,6 +214,7 @@
     </div>
 
     <div class="health-summary">
+      <GlyphField seed={41} />
       <div
         class="health-score"
         class:score-ok={report.score >= 80}

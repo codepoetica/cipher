@@ -29,4 +29,41 @@ describe("首页重设计守护", () => {
   it("§6.2 解锁输入玻璃分层高光（inset 高光）", () => {
     expect(CSS).toMatch(/\.unlock-card input\s*\{[^}]*box-shadow:\s*inset 0 1px 0/);
   });
+
+  it("旧颗粒噪声令牌与样式已移除，新字形场令牌深浅成对", () => {
+    expect(CSS).not.toMatch(/--unlock-noise-opacity/);
+    expect(CSS).not.toMatch(/\.unlock-noise/);
+    // 两个字形场令牌各自深浅成对、且深值大于浅值
+    for (const token of ["--unlock-glyph-opacity", "--glyphfield-opacity"]) {
+      const pairs = CSS.match(new RegExp(`${token}:\\s*[\\d.]+\\s*;`, "g")) ?? [];
+      expect(pairs.length).toBe(2); // 深浅各一处
+      const [d, l] = pairs.map((s) => Number(s.match(/([\d.]+)\s*;/)![1]));
+      expect(d).toBeGreaterThan(l);
+    }
+    // F1：解锁场景必须实际消费专用令牌（否则组件落在通用 0.07/0.05 上，门面比设计淡 40%）
+    expect(CSS).toMatch(/\.unlock-scene\s*\{[^}]*--glyphfield-opacity:\s*var\(--unlock-glyph-opacity\)/);
+  });
+
+  it("GlyphField 仅出现在五个白名单消费点", async () => {
+    const { readdirSync, readFileSync } = await import("node:fs");
+    const { resolve } = await import("node:path");
+    const walk = (dir: string): string[] =>
+      readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+        e.isDirectory() ? walk(resolve(dir, e.name)) : [resolve(dir, e.name)],
+      );
+    const srcDir = resolve(process.cwd(), "src");
+    const hits = walk(resolve(srcDir, "lib"))
+      .concat(walk(resolve(srcDir, "routes")))
+      .filter((f) => f.endsWith(".svelte"))
+      .filter((f) => readFileSync(f, "utf-8").includes("GlyphField"))
+      .filter((f) => !f.includes("common/GlyphField.svelte")); // 组件自身不计
+    const rel = hits.map((f) => f.slice(srcDir.length + 1)).sort();
+    expect(rel).toEqual([
+      "lib/components/HelpAbout.svelte",
+      "lib/components/MainContent.svelte",
+      "lib/components/Unlock.svelte",
+      "lib/components/health/HealthPanel.svelte",
+      "lib/components/quickpanel/QuickPanel.svelte",
+    ]);
+  });
 });

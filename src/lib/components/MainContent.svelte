@@ -12,6 +12,7 @@
   import type { Entry, SafeEntry, HealthReport, Settings, PhishFinding, View } from "$lib/types";
   import { PHISH_KIND_TEXT } from "$lib/types";
   import Icon from "$lib/components/common/Icon.svelte";
+  import GlyphField from "$lib/components/common/GlyphField.svelte";
   import { GateActions, isGatePending, runProtectedAction } from "$lib/components/common/sensitive-action";
   import { siteMonogram } from "$lib/site-icons";
   import { ENTRY_TEMPLATES } from "$lib/entry-templates";
@@ -925,6 +926,7 @@
     <div class="content-scroll" bind:this={scrollEl}>
     {#if visibleList.length === 0}
       <div class="empty art-empty">
+        <GlyphField seed={11} />
         <div class="art-orb" aria-hidden="true">
           {#if vaultEmpty}
             <!-- 保险库空态：钥匙插孔插图 -->

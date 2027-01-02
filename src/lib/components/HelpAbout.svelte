@@ -6,6 +6,7 @@
   import { api } from "$lib/api";
   import Icon from "$lib/components/common/Icon.svelte";
   import Logo from "$lib/components/common/Logo.svelte";
+  import GlyphField from "$lib/components/common/GlyphField.svelte";
 
   let { onclose, initialTab = "help" }: { onclose: () => void; initialTab?: "help" | "about" } =
     $props();
@@ -225,6 +226,7 @@
     {:else}
       <div class="ha-body ha-about">
         <div class="ha-about-brand">
+          <GlyphField seed={31} />
           <Logo size={64} showWord={false} />
           <div class="ha-about-name">密语</div>
           <div class="ha-about-en">CIPHER · PASSWORD VAULT</div>

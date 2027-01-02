@@ -4,6 +4,7 @@
   import Icon from "$lib/components/common/Icon.svelte";
   import Logo from "$lib/components/common/Logo.svelte";
   import StrengthMeter from "$lib/components/common/StrengthMeter.svelte";
+  import GlyphField from "$lib/components/common/GlyphField.svelte";
   import { estimateStrength } from "$lib/password-strength";
   import {
     groupRecoveryCode,
@@ -228,13 +229,7 @@
 <!-- 门面场景层：固定全视口、不透明底遮盖 ambient 光斑；纯静态，pointer-events 关闭。
      必须是 .unlock 的兄弟节点——.unlock 有 backdrop-filter，会成为 fixed 后代的包含块 -->
 <div class="unlock-scene" aria-hidden="true">
-  <svg class="unlock-noise" xmlns="http://www.w3.org/2000/svg">
-    <filter id="unlock-noise-filter">
-      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
-      <feColorMatrix type="saturate" values="0" />
-    </filter>
-    <rect width="100%" height="100%" filter="url(#unlock-noise-filter)" />
-  </svg>
+  <GlyphField seed={7} />
   <div class="scene-glow"></div>
   <div class="scene-vignette"></div>
 </div>

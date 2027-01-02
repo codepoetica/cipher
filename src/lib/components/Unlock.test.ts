@@ -145,6 +145,13 @@ describe("Unlock 门面改造", () => {
     mocks.getSettings.mockResolvedValue({ mfa_enabled: false });
   }
 
+  it("0 门面场景为字形场（颗粒噪声移除）", async () => {
+    renderUnlock();
+    await screen.findByPlaceholderText("请输入主密码解锁");
+    expect(document.querySelector(".unlock-scene .glyph-field")).toBeTruthy();
+    expect(document.querySelector(".unlock-noise")).toBeNull();
+  });
+
   it("1 生物识别就绪时 Touch ID 为主按钮且位于主密码输入之前", async () => {
     readyUnlock();
     renderUnlock();

@@ -6,6 +6,7 @@
   import { pinyinKeys } from "$lib/pinyin";
   import { siteMonogram } from "$lib/site-icons";
   import Icon from "$lib/components/common/Icon.svelte";
+  import GlyphField from "$lib/components/common/GlyphField.svelte";
   import { fuzzyMatch } from "$lib/fuzzy";
   import type { SafeEntry, PhishFinding } from "$lib/types";
   import { PHISH_KIND_TEXT } from "$lib/types";
@@ -169,6 +170,7 @@
   <div class="quick-panel" role="dialog" aria-label="快速查找密码" tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.stopPropagation()}>
     {#if locked}
       <div class="quick-locked">
+        <GlyphField seed={23} />
         <div class="quick-locked-icon"><Icon name="lock" size={28} /></div>
         <div>保险库已锁定，请先在主界面解锁</div>
         <button class="btn-secondary" onclick={onclose}>知道了</button>
