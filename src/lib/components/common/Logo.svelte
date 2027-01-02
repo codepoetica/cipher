@@ -29,7 +29,7 @@
       <linearGradient id="seal-grad" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
         <stop offset="0" stop-color="var(--accent)" />
         <stop offset="0.55" stop-color="var(--accent-hover)" />
-        <stop offset="1" stop-color="var(--seal-deep, #7c3aed)" />
+        <stop offset="1" stop-color="var(--seal-deep, #0f766e)" />
       </linearGradient>
     </defs>
 

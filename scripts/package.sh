@@ -51,7 +51,7 @@ bump_version() {
     major) major=$((major + 1)); minor=0; patch=0 ;;
     minor) minor=$((minor + 1)); patch=0 ;;
     patch) patch=$((patch + 1)) ;;
-    *) echo "  ✗ 未知版本模式: $mode（支持: patch|minor|major|no）"; return 1 ;;
+    *) echo "  ✗ 未知版本模式: ${mode}（支持: patch|minor|major|no）"; return 1 ;;
   esac
   local next="${major}.${minor}.${patch}"
 
@@ -151,7 +151,7 @@ sync_nm_host_windows() {
     FAIL=1
   elif [ ! -f "$suffix" ] || ! cmp -s "$RELEASE/nm-host.exe" "$suffix"; then
     cp "$RELEASE/nm-host.exe" "$suffix"
-    echo "  ✓ 已同步 $suffix（与最新构建一致）"
+    echo "  ✓ 已同步 ${suffix}（与最新构建一致）"
   else
     echo "  ✓ nm-host 后缀二进制与最新构建一致"
   fi
@@ -222,7 +222,7 @@ verify_bundle() {
   if [ ! -f "$nm_in_dmg" ]; then
     hdiutil detach -force "$mount_dir" >/dev/null 2>&1
     rmdir "$mount_dir" 2>/dev/null
-    echo "  ✗ DMG 内无 nm-host（$nm_in_dmg）"
+    echo "  ✗ DMG 内无 nm-host（${nm_in_dmg}）"
     exit 1
   fi
   if [ -f "$RELEASE/nm-host" ] && ! cmp -s "$RELEASE/nm-host" "$nm_in_dmg"; then
@@ -256,7 +256,7 @@ build_with_retry() {
     fi
     echo "$log" | tail -12
     if ! echo "$log" | grep -q "bundle_dmg.sh"; then
-      echo "  ✗ 失败非 DMG 步骤（exit $rc），不重试。"
+      echo "  ✗ 失败非 DMG 步骤（exit ${rc}），不重试。"
       return 1
     fi
     if [ "$attempt" -ge 3 ]; then
@@ -304,7 +304,7 @@ main() {
   case "$PLATFORM" in
     macos) build_with_retry || exit 1; verify_bundle ;;
     windows) build_windows || exit 1; verify_windows ;;
-    *) echo "✗ 不支持的平台: $PLATFORM，中止。"; exit 1 ;;
+    *) echo "✗ 不支持的平台: ${PLATFORM}，中止。"; exit 1 ;;
   esac
 }
 
