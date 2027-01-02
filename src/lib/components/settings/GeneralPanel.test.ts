@@ -68,9 +68,9 @@ describe("GeneralPanel 保存设置", () => {
 });
 
 
-it("常规面板开关统一走 .check-row（含宠物生活感），开关轨道数量一致", () => {
+it("常规面板开关统一走 .check-row，开关轨道数量一致", () => {
   const { container } = renderPanel();
   const switches = container.querySelectorAll(".check-row input[type='checkbox']");
-  // 紧凑列表 + 宠物生活感 + 防窥模式（captureProtect 默认 true 勾选态不影响渲染数量）
-  expect(switches.length).toBeGreaterThanOrEqual(4);
+  // 紧凑列表 + 防窥模式 + 防截屏（captureProtect 默认 true 勾选态不影响渲染数量）
+  expect(switches.length).toBeGreaterThanOrEqual(3);
 });

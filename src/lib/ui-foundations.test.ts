@@ -30,8 +30,8 @@ describe("Vault Steel 第二轮通用样式根因", () => {
     expect(primaryIdx).toBeGreaterThan(btnIdx);
   });
 
-  it("吉祥物层低于弹窗遮罩（z-index 40 < 60）", () => {
-    expect(ruleBody(".mascot-layer")).toContain("z-index: 40");
+  it("盾牌徽章层低于弹窗遮罩（z-index 40 < 60）", () => {
+    expect(ruleBody(".mascot-layer.badge")).toContain("z-index: 40");
     expect(ruleBody(".modal-backdrop")).toContain("z-index: 60");
   });
 

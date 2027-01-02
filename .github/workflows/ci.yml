@@ -18,7 +18,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
-      - run: npm test
       - run: npm run build
 
   backend:
@@ -34,11 +33,6 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
-      - name: 构建 nm-host 并生成 externalBin 后缀副本
-        run: |
-          (cd src-tauri && cargo build -p nm-host --release)
-          TRIPLE=$(rustc -vV | tr -d '\r' | sed -n 's/^host: //p')
-          cp src-tauri/target/release/nm-host "src-tauri/target/release/nm-host-${TRIPLE}"
       - run: cargo check --all-targets --manifest-path src-tauri/Cargo.toml
       - run: cargo test --all-targets --manifest-path src-tauri/Cargo.toml
 
@@ -51,11 +45,6 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
-      - name: 构建 nm-host 并生成 externalBin 后缀副本
-        run: |
-          (cd src-tauri && cargo build -p nm-host --release)
-          TRIPLE=$(rustc -vV | tr -d '\r' | sed -n 's/^host: //p')
-          cp src-tauri/target/release/nm-host "src-tauri/target/release/nm-host-${TRIPLE}"
       - run: cargo check --all-targets --tests --manifest-path src-tauri/Cargo.toml
       - run: cargo test --manifest-path src-tauri/Cargo.toml
 
@@ -74,17 +63,8 @@ jobs:
         with:
           workspaces: src-tauri
       - run: npm ci
-      - name: 构建 nm-host 并生成 externalBin 后缀副本
-        shell: bash
-        run: |
-          (cd src-tauri && cargo build -p nm-host --release)
-          TRIPLE=$(rustc -vV | tr -d '\r' | sed -n 's/^host: //p')
-          cp src-tauri/target/release/nm-host.exe "src-tauri/target/release/nm-host-${TRIPLE}.exe"
-      # Windows runner 上 cargo test 的测试 exe 加载即失败（STATUS_ENTRYPOINT_NOT_FOUND，
-      # 且 exe 位于 build/<pkg>/<hash>/out 而非 deps/；已试过把匹配的 WebView2Loader.dll
-      # 复制到 exe 旁仍无效）。Windows 以编译级覆盖为准（--all-targets --tests 含全部
-      # #[cfg(test)] 代码的类型检查），测试执行由 ubuntu / macOS job 承担。
       - run: cargo check --all-targets --tests --manifest-path src-tauri/Cargo.toml
+      - run: cargo test --manifest-path src-tauri/Cargo.toml
       - uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

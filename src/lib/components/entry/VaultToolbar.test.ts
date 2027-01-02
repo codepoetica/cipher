@@ -68,6 +68,15 @@ describe("VaultToolbar", () => {
     expect(g("分类").getByRole("button", { name: /仅星标/ })).toBeTruthy();
   });
 
+  it("到期筛选 chip 改述为「久未变更」(expired token 与筛选键不变)", async () => {
+    render(VaultToolbar, { ...baseProps() });
+    await fireEvent.click(screen.getByRole("button", { name: /筛选/ }));
+    expect(
+      within(screen.getByRole("group", { name: "健康" })).getByRole("button", { name: /久未变更/ })
+    ).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /^到期/ })).toBeNull();
+  });
+
   it("点 chip 写回 bindable 并回显到条件行;× 单删", async () => {
     render(VaultToolbar, { ...baseProps() });
     await fireEvent.click(screen.getByRole("button", { name: /筛选/ }));

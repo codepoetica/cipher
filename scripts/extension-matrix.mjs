@@ -7,11 +7,11 @@
  * 用法: npm run test:extension-matrix
  * 退出码：全部版本 PASS → 0；任一 FAIL → 1。
  */
-import { Browser, install, resolveBuildId } from "@puppeteer/browsers";
+import { Browser, install } from "@puppeteer/browsers";
 import puppeteer from "puppeteer-core";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import https from "node:https";
+import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -56,30 +56,12 @@ function buildStub() {
 // ---------- Chrome for Testing ----------
 async function getChrome(buildId) {
   try {
-    // @puppeteer/browsers 3.x 的 install 需要具体版本号，不解析 "latest" 这类标签
-    const resolved = buildId === "latest" ? await resolveBuildId(Browser.CHROME, undefined, "latest") : buildId;
-    const installed = await install({ browser: Browser.CHROME, buildId: resolved, cacheDir: CFT_DIR });
+    const installed = await install({ browser: Browser.CHROME, buildId, cacheDir: CFT_DIR });
     return installed.executablePath;
   } catch (e) {
     console.log(`  ↻ 跳过 ${buildId}（下载/安装失败: ${e.message?.split("\n")[0] ?? e}）`);
     return null;
   }
-}
-
-// ---------- 本地 HTTPS 测试页（manifest 仅匹配 https://*/*，测试页也必须走 https） ----------
-function ensureTestCert() {
-  const cert = path.join(CFT_DIR, "test-cert.pem");
-  const key = path.join(CFT_DIR, "test-key.pem");
-  if (existsSync(cert) && existsSync(key)) return { cert, key };
-  mkdirSync(CFT_DIR, { recursive: true });
-  // Chrome 以 --ignore-certificate-errors 启动，自签证书只需能握手
-  const r = spawnSync(
-    "openssl",
-    ["req", "-x509", "-newkey", "rsa:2048", "-keyout", key, "-out", cert, "-days", "2", "-nodes", "-subj", "/CN=localhost"],
-    { stdio: "pipe" }
-  );
-  if (r.status !== 0) throw new Error(`生成测试证书失败（需要 openssl）: ${r.stderr?.toString()}`);
-  return { cert, key };
 }
 
 // ---------- NM manifest 安装（测试期覆盖 com.cipher.nmhost 指向桩） ----------
@@ -154,10 +136,9 @@ function healLeftoverBackup() {
   rmSync(NM_BACKUP_FILE, { force: true });
 }
 
-// ---------- 本地测试页（content script 匹配 https://localhost/*，任意路径同一 HTML） ----------
+// ---------- 本地测试页（content script 匹配 http://localhost/*，任意路径同一 HTML） ----------
 async function startServer() {
-  const { cert, key } = ensureTestCert();
-  const srv = https.createServer({ cert: readFileSync(cert), key: readFileSync(key) }, (req, res) => {
+  const srv = http.createServer((req, res) => {
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
     res.end(TEST_HTML);
   });
@@ -212,9 +193,8 @@ async function runVersion(buildId, chromePath, stubPath, server) {
     "--no-sandbox",
     "--disable-setuid-sandbox",
     "--disable-dev-shm-usage",
-    "--ignore-certificate-errors", // 本地自签 HTTPS 测试页
   ];
-  const base = `https://localhost:${server.address().port}`;
+  const base = `http://localhost:${server.address().port}`;
 
   // 阶段 A：裸启动发现扩展 ID（unpacked ID 需加载后才可知；同 profile 下稳定）
   let extId;

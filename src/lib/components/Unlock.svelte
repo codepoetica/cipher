@@ -11,7 +11,7 @@
     RECOVERY_CODE_LEN,
   } from "$lib/recovery-input";
 
-  let { onUnlocked, manualLock = false }: { onUnlocked: () => void; manualLock?: boolean } = $props();
+  let { onUnlocked, manualLock = false, onOpenGenerator }: { onUnlocked: () => void; manualLock?: boolean; onOpenGenerator?: () => void } = $props();
 
   let mode: "create" | "unlock" | "recover" = $state("create");
   let ready = $state(false);
@@ -336,6 +336,12 @@
     {#if mode === "unlock"}
       <button class="btn-ghost" type="button" onclick={() => { cancelInFlight(); mode = "recover"; error = ""; }}>
         忘记主密码？使用恢复码重置
+      </button>
+    {/if}
+    {#if mode !== "recover"}
+      <!-- 锁定/创建态也可用：生成是纯本地算法，不涉保险库；存入经页面级锁定弹窗续接（spec ②） -->
+      <button class="btn-ghost" type="button" onclick={() => onOpenGenerator?.()}>
+        密码生成器
       </button>
     {/if}
   </form>

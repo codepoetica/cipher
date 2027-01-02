@@ -136,9 +136,9 @@
     all_lowercase: "全小写字母",
   };
 
-  function daysOverdue(e: Entry): number {
-    const day = 86400;
-    return Math.max(1, Math.floor(Date.now() / 1000 / day) - Math.floor(e.password_changed_at / day) - rotationDays);
+  /** 密码自上次变更起的天数（总年龄；spec ①：到期改述为未变更天数） */
+  function ageDays(e: Entry): number {
+    return Math.max(1, Math.floor(Date.now() / 1000 / 86_400) - Math.floor(e.password_changed_at / 86_400));
   }
 
   async function regenerate(e: Entry) {
@@ -185,7 +185,7 @@
       ] : [] },
     { key: "similar", icon: "dice", label: "相似密码", count: similarCount, color: "var(--health-similar)", badge: "info",
       actions: [] },
-    { key: "expired", icon: "clock", label: "密码到期", count: report.expired.length, color: "var(--health-expired)", badge: "warn",
+    { key: "expired", icon: "clock", label: "久未变更", count: report.expired.length, color: "var(--health-expired)", badge: "warn",
       actions: report.expired.length > 0 ? [
         { label: "一键换新全部", action: () => void regenerateAll(report.expired, "expired") },
       ] : [] },
@@ -352,7 +352,7 @@
                       <div class="hc-item">
                         <div class="hc-item-main">
                           <span class="hc-item-title">{e.title}</span>
-                          <span class="hc-item-reason">已超期 {daysOverdue(e)} 天</span>
+                          <span class="hc-item-reason">已 {ageDays(e)} 天未变更</span>
                         </div>
                         <button class="btn-secondary btn-icon" title="修改密码" onclick={() => onAssistant(e)}>
                           <Icon name="pencil" size={13} />

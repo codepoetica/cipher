@@ -406,3 +406,12 @@ describe("EntryCard 内部控件点击冒泡隔离", () => {
     expect(onclick).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("到期徽章改述（2027-01-01 久未变更 spec ①）", () => {
+  it("徽章显示真实未变更天数，title 为完整改述句", () => {
+    const changedAt = Math.floor(Date.now() / 1000) - 100 * 86_400;
+    renderCard({ entry: { ...entry, password_changed_at: changedAt }, issues: ["expired"] });
+    const badge = screen.getByTitle("密码已 100 天未变更，超过提醒阈值");
+    expect(badge.textContent).toContain("100 天");
+  });
+});

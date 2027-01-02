@@ -5,16 +5,13 @@
 
 set -e
 
-SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-
 # 优先使用 App bundle 内的 nm-host（生产环境），回退到项目目录
 if [ -f "/Applications/Cipher.app/Contents/MacOS/nm-host" ]; then
   NM_HOST_PATH="/Applications/Cipher.app/Contents/MacOS/nm-host"
-elif [ -f "$REPO_ROOT/src-tauri/target/release/nm-host" ]; then
-  NM_HOST_PATH="$REPO_ROOT/src-tauri/target/release/nm-host"
+elif [ -f "/Users/sunquan/workspace/ai/cipher/src-tauri/target/release/nm-host" ]; then
+  NM_HOST_PATH="/Users/sunquan/workspace/ai/cipher/src-tauri/target/release/nm-host"
 else
-  NM_HOST_PATH="$REPO_ROOT/src-tauri/target/debug/nm-host"
+  NM_HOST_PATH="/Users/sunquan/workspace/ai/cipher/src-tauri/target/debug/nm-host"
 fi
 
 MANIFEST_DIR="$HOME/Library/Application Support/Google/Chrome/NativeMessagingHosts"

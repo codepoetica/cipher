@@ -21,6 +21,7 @@
   import MainView from "$lib/components/MainView.svelte";
   import Onboarding from "$lib/components/Onboarding.svelte";
   import QuickPanel from "$lib/components/quickpanel/QuickPanel.svelte";
+  import PasswordGenerator from "$lib/components/settings/PasswordGenerator.svelte";
   import "../app.css";
   import { setupMobileClass } from "$lib/mobile";
   import { isDesktop, isMac, isWindows } from "$lib/platform";
@@ -34,6 +35,10 @@
   let petHealthTick = $state(0);
   let petGeneratorTick = $state(0);
   let quickGeneratePassword = $state<string | null>(null);
+  /** 锁定态密码生成器弹窗（spec ②）：生成是纯本地算法，不解锁也可用 */
+  let lockGeneratorOpen = $state(false);
+  // 终审修复：弹窗随 !unlocked 卸载时不清标记会在下次锁定复活幽灵弹窗——解锁即复位
+  $effect(() => { if (unlocked) lockGeneratorOpen = false; });
   let pageDisposed = false;
 
   function privacyBlurred() {
@@ -251,7 +256,7 @@
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <main class="app-shell" class:desktop={isDesktop} onmousemove={poke} onkeydown={poke} onclick={poke}>
-  <AmbientLayer {settings} behaviorEnabled={settings.game_behavior ?? true} onOpenHealth={() => { petHealthTick += 1; }} onOpenGenerator={() => { setTimeout(() => { petGeneratorTick += 1; }, 0); }} onLock={onLock} onUnlock={() => { unlocked = true; manualLock = false; }} onQuickGenerate={(pw) => { unlocked = true; manualLock = false; setTimeout(() => { quickGeneratePassword = pw; }, 0); }} />
+  <AmbientLayer {settings} onOpenHealth={() => { petHealthTick += 1; }} onOpenGenerator={() => { setTimeout(() => { petGeneratorTick += 1; }, 0); }} onLockGeneratorOpen={() => { lockGeneratorOpen = true; }} onLock={onLock} onUnlock={() => { unlocked = true; manualLock = false; }} onQuickGenerate={(pw) => { unlocked = true; manualLock = false; setTimeout(() => { quickGeneratePassword = pw; }, 0); }} />
   {#if isDesktop && (isMac || isWindows)}
     <TitleBar />
   {/if}
@@ -270,7 +275,7 @@
     </div>
   {:else}
     <div in:fade={{ duration: prefersReducedMotion.current ? 0 : 220 }} class:content-slot={isDesktop}>
-      <Unlock {onUnlocked} {manualLock} />
+      <Unlock {onUnlocked} {manualLock} onOpenGenerator={() => { lockGeneratorOpen = true; }} />
     </div>
   {/if}
   {#if showOnboarding}
@@ -283,4 +288,12 @@
       onclose={() => (quickOpen = false)}
     />
   {/if}
+  {#if !unlocked && lockGeneratorOpen}
+    <PasswordGenerator
+      onclose={() => (lockGeneratorOpen = false)}
+      onuse={(pw) => { lockGeneratorOpen = false; quickGeneratePassword = pw; }}
+      clearSeconds={settings.clipboard_clear_seconds}
+    />
+  {/if}
 </main>
+<svelte:window onkeydown={(e) => { if (lockGeneratorOpen && e.key === "Escape") lockGeneratorOpen = false; }} />

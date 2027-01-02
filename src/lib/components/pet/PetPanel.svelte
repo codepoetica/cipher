@@ -5,10 +5,11 @@
   import { writeClipboard } from "$lib/clipboard";
   import type { Settings } from "$lib/types";
 
-  let { settings, onOpenHealth, onOpenGenerator, onLock, onUnlock, onQuickGenerate }: {
+  let { settings, onOpenHealth, onOpenGenerator, onLockGeneratorOpen, onLock, onUnlock, onQuickGenerate }: {
     settings: Settings;
     onOpenHealth?: () => void;
     onOpenGenerator?: () => void;
+    onLockGeneratorOpen?: () => void;
     onLock?: () => void;
     onUnlock?: () => void;
     onQuickGenerate?: (password: string) => void;
@@ -34,34 +35,19 @@
     return () => window.removeEventListener("keydown", onKey);
   });
 
-  /** 门控：hello_confirm 开 → 生物验证；关 → 检查是否已解锁 */
-  async function requireAuth(operation: string): Promise<boolean> {
-    if (settings.hello_confirm) {
-      try {
-        await api.helloVerify(`使用${operation}`);
-        return true;
-      } catch {
-        return false;
-      }
-    }
-    const unlocked = await api.isUnlocked();
-    if (!unlocked) {
-      msg = "请先解锁保险库";
-      return false;
-    }
-    return true;
-  }
-
+  /** 生成器入口：生成是纯本地算法不需解锁；已解锁走解锁态弹窗信号链，锁定态走页面级锁定弹窗（spec ②） */
   async function openGenerator() {
-    if (!(await requireAuth("密码生成器"))) return;
-    onUnlock?.();
-    onOpenGenerator?.();
+    if (await api.isUnlocked()) {
+      onUnlock?.();
+      onOpenGenerator?.();
+    } else {
+      onLockGeneratorOpen?.();
+    }
     petStore.closePanel();
   }
 
+  /** 快速生成并复制：不要求解锁；锁定态只复制不进续接链（onQuickGenerate 会解锁 UI） */
   async function quickGenerate() {
-    if (!(await requireAuth("快速生成密码"))) return;
-    onUnlock?.();
     try {
       const pw = await api.generatePassword({
         length: 16, useLower: true, useUpper: true,
@@ -69,7 +55,7 @@
       });
       await writeClipboard(pw);
       api.notifyCopied("新密码", settings.clipboard_clear_seconds);
-      onQuickGenerate?.(pw);
+      if (await api.isUnlocked()) onQuickGenerate?.(pw);
       msg = "";
     } catch (err) {
       msg = `生成失败：${String(err)}`;

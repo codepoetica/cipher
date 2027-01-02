@@ -477,7 +477,7 @@ pub(crate) fn audit_dir(state: &State<AppState>) -> std::path::PathBuf {
         .to_path_buf()
 }
 
-/// 解锁成功后检查到期密码，若有则发送系统通知。
+/// 解锁成功后检查久未变更密码，若有则发送系统通知。
 pub(crate) fn notify_expired_entries(app: &tauri::AppHandle, state: &AppState) {
     use tauri_plugin_notification::NotificationExt;
 
@@ -491,9 +491,9 @@ pub(crate) fn notify_expired_entries(app: &tauri::AppHandle, state: &AppState) {
     let _ = app
         .notification()
         .builder()
-        .title("密语 · 密码到期提醒")
+        .title("密语 · 密码久未变更提醒")
         .body(format!(
-            "有 {} 条密码已到期，建议尽快更换",
+            "有 {} 条密码久未变更，建议尽快更换",
             report.expired.len()
         ))
         .show();

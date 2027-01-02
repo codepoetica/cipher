@@ -59,7 +59,7 @@
   /** 条件回显:筛选状态 → 中文 label(与抽屉 chip 文案一致) */
   const activeConds = $derived.by(() => {
     const out: { key: string; label: string; clear: () => void }[] = [];
-    const H: Record<string, string> = { weak: "弱密码", reused: "重复", similar: "相似", expired: "到期", stale: "冷门", pwned: "HIBP", http: "HTTP" };
+    const H: Record<string, string> = { weak: "弱密码", reused: "重复", similar: "相似", expired: "久未变更", stale: "冷门", pwned: "HIBP", http: "HTTP" };
     if (healthFilter) out.push({ key: `h:${healthFilter}`, label: H[healthFilter], clear: () => (healthFilter = null) });
     if (typeFilter) {
       const tpl = ENTRY_TEMPLATES.find((t) => t.type === typeFilter);
@@ -116,6 +116,23 @@
 
 <div class="search-anchor" bind:this={rootEl}>
   <div class="search-row" class:drawer-open={drawerOpen}>
+    {#if searchTokenList.length > 0 || activeConds.length > 0}
+      <div class="search-conds" role="group" aria-label="当前生效条件">
+        {#each searchTokenList as t (formatSearchToken(t))}
+          <button type="button" class="token-chip" onmousedown={(e) => e.preventDefault()}
+            onclick={() => removeQueryToken(t)} title={`移除条件 ${formatSearchToken(t)}`} aria-label={`移除条件 ${formatSearchToken(t)}`}>
+            {formatSearchToken(t)}<Icon name="x" size={11} />
+          </button>
+        {/each}
+        {#each activeConds as c (c.key)}
+          <button type="button" class="token-chip cond-chip" onmousedown={(e) => e.preventDefault()}
+            title={`移除筛选 ${c.label}`} aria-label={`移除筛选 ${c.label}`} onclick={c.clear}>
+            {c.label}<Icon name="x" size={11} />
+          </button>
+        {/each}
+        <button type="button" class="cond-clear" aria-label="清除全部筛选" onclick={onClearAll}>清除全部</button>
+      </div>
+    {/if}
     <div class="search-box">
       <span class="icon"><Icon name="search" size={15} /></span>
       <input
@@ -165,7 +182,7 @@
               相似 <span class="chip-count">{health.similar.length}</span>
             </button>
             <button class="chip chip-h expired" class:active={healthFilter === "expired"} onclick={() => { healthFilter = healthFilter === "expired" ? null : "expired"; }}>
-              到期 <span class="chip-count">{health.expired.length}</span>
+              久未变更 <span class="chip-count">{health.expired.length}</span>
             </button>
             <button class="chip chip-h stale" class:active={healthFilter === "stale"} onclick={() => { healthFilter = healthFilter === "stale" ? null : "stale"; }}>
               冷门 <span class="chip-count">{health.stale.length}</span>
@@ -213,24 +230,6 @@
           </button>
         </div>
       </div>
-    </div>
-  {/if}
-
-  {#if searchTokenList.length > 0 || activeConds.length > 0}
-    <div class="cond-row" role="group" aria-label="当前生效条件">
-      {#each searchTokenList as t (formatSearchToken(t))}
-        <button type="button" class="token-chip" onmousedown={(e) => e.preventDefault()}
-          onclick={() => removeQueryToken(t)} title={`移除条件 ${formatSearchToken(t)}`} aria-label={`移除条件 ${formatSearchToken(t)}`}>
-          {formatSearchToken(t)}<Icon name="x" size={11} />
-        </button>
-      {/each}
-      {#each activeConds as c (c.key)}
-        <button type="button" class="token-chip cond-chip" onmousedown={(e) => e.preventDefault()}
-          title={`移除筛选 ${c.label}`} aria-label={`移除筛选 ${c.label}`} onclick={c.clear}>
-          {c.label}<Icon name="x" size={11} />
-        </button>
-      {/each}
-      <button type="button" class="cond-clear" aria-label="清除全部筛选" onclick={onClearAll}>清除全部</button>
     </div>
   {/if}
 

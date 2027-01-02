@@ -332,7 +332,7 @@ async function runFillAttempt(pwField: HTMLInputElement, pageUrl: string, pageHo
   // 最佳候选直接填 + toast 可切换;不再自动弹选择面板。
   // exact(tier1–3)恒胜 registrable,可直接定论;registrable 最佳只是「目前最佳」——
   // 桌面搜索是子串匹配,首轮按 host 搜可能命中同注册域的深层子域条目
-  // (如 t.example.com 页:fat.t.example.com ⊃ t.example.com),而排序更高的顶级域名条目
+  // (如 t.example.com 页:fat.example.com ⊃ t.example.com),而排序更高的顶级域名条目
   // 只在注册域二次搜索中出现,须合并两轮结果后再决策
   const decision = chooseFill(candidates, pageUrl);
   if (decision.kind === "fill" && decision.best.match === "exact") {

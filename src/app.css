@@ -848,7 +848,9 @@ main.app-shell.desktop .main {
   z-index: 1;
   transition: opacity 0.18s ease;
 }
-.app-shell > :not(.ambient):not(.mascot-layer):not(.pet-panel):not(.pet-panel-backdrop):not(.gallery-backdrop):not(.gallery-modal) {
+/* 全屏遮罩（modal/quick）不得被降级：position:fixed/z-index 是浮层语义，
+   压成 relative 会在 flex-column 里变成在流项被裁成矮条（生成器锁定态弹窗 bug 根因） */
+.app-shell > :not(.ambient):not(.mascot-layer):not(.pet-panel):not(.pet-panel-backdrop):not(.gallery-backdrop):not(.gallery-modal):not(.modal-backdrop):not(.quick-backdrop) {
   position: relative;
   z-index: 1;
 }
@@ -1078,8 +1080,8 @@ html.accent-transition *::after {
   border-radius: var(--radius-md);
   background: linear-gradient(var(--skin-surface-overlay), var(--skin-surface-overlay)), var(--surface-elevated);
   box-shadow: var(--shadow-md), inset 0 1px 0 color-mix(in srgb, var(--text) 5%, transparent);
-  padding: 14px 16px;
-  gap: 8px;
+  padding: 10px 12px;
+  gap: 6px;
   /* 头部紧凑化 2026-08-28：面板与卡片列表仅留 6px */
   margin-bottom: 6px;
 }
@@ -1105,6 +1107,13 @@ html.accent-transition *::after {
   align-items: center;
   gap: 14px;
 }
+/* 头部紧凑化：标题/计数/搜索/动作按钮合为单行复合头部 */
+.head-title-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
 .head-actions {
   display: flex;
   gap: 6px;
@@ -1122,11 +1131,26 @@ html.accent-transition *::after {
   display: inline-flex;
   align-items: center;
 }
-.head-title {
+/* 头部紧凑化：图标动作钮（新增/生成密码/多选/铃铛）统一 30×30 无内边距 */
+.head-action-btn {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+}
+.banner-bell {
+  color: var(--warn);
+}
+/* 头部紧凑化：banner 临时展开条（复用 .banner 视觉语言但更紧凑） */
+.compact-banner {
   display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  padding: 6px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--info-soft);
+  border: 1px solid color-mix(in srgb, var(--info) 35%, transparent);
+  margin-top: 6px;
 }
 .head-left {
   display: flex;
@@ -1144,6 +1168,14 @@ html.accent-transition *::after {
   text-indent: 0;
   line-height: 1.3;
   color: var(--text);
+  white-space: nowrap;
+}
+/* 头部紧凑化：单行复合头部标题收敛为 15px，不再两行堆叠（仅复合行 .head-title-line 作用域） */
+.head-title-line h2 {
+  font-size: 15px;
+  margin: 0;
+}
+.result-count {
   white-space: nowrap;
 }
 .head-left .count {
@@ -1251,6 +1283,27 @@ html.accent-transition *::after {
   border-radius: 12px;
   overflow: hidden; /* 排序段方形悬停底不戳出圆角 */
   transition: box-shadow var(--motion-fast) var(--ease-standard);
+}
+/* 头部紧凑化：搜索槽在单行复合头部内占主位，允许被压缩 */
+.vault-header .search-anchor {
+  flex: 1;
+  min-width: 0;
+}
+/* 头部紧凑化：条件 chips 容器置于输入框之前，超宽截断 */
+.search-conds {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  flex-shrink: 1;
+  overflow: hidden;
+  max-width: 40%;
+  padding-left: 8px;
+}
+.search-conds .cond-chip {
+  font-size: 11px;
+  padding: 1px 6px;
+  gap: 2px;
+  white-space: nowrap;
 }
 .search-row:focus-within {
   box-shadow: var(--focus-ring), inset 0 1px 0 var(--glass-edge-lo), inset 0 -1px 0 var(--glass-edge-hi);
@@ -1371,7 +1424,15 @@ html.accent-transition *::after {
   justify-content: center;
 }
 .filter-drawer {
-  margin-top: 6px;
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  box-shadow: var(--shadow-md);
+  max-height: min(60vh, 420px);
+  overflow-y: auto;
+  margin-top: 0;
   padding: 10px 12px;
   display: flex;
   flex-direction: column;
@@ -1381,14 +1442,7 @@ html.accent-transition *::after {
   border-radius: var(--radius-sm);
   animation: hint-in 0.18s ease;
 }
-/* 条件回显行:token 与筛选 chip 同行;清除全部右置 */
-.cond-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  margin-top: 6px;
-}
+/* 条件回显 chip（已并入搜索槽 .search-conds，仅保留颜色与清除按钮样式） */
 .cond-chip { color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, transparent); }
 .cond-clear {
   margin-left: auto;
@@ -2553,6 +2607,9 @@ html.accent-transition *::after {
 .settings-nav-item {
   display: flex;
   align-items: center;
+  /* 全局 button 规则的 justify-content:center 会污染本类（未声明即继承），
+     导致图标+文字在按钮内居中、六项左缘参差——显式钉回左对齐 */
+  justify-content: flex-start;
   gap: 8px;
   padding: 8px 10px;
   border: 0;
@@ -3526,52 +3583,6 @@ body.mobile .nav-hidden-mobile {
 /* ── 自定义字段卡片徽章 ── */
 
 
-/* ===== 等级光环（Lv.5+） ===== */
-@keyframes aura-pulse {
-  0%, 100% { box-shadow: 0 0 4px var(--accent), 0 0 8px color-mix(in srgb, var(--accent) 40%, transparent); }
-  50% { box-shadow: 0 0 8px var(--accent), 0 0 16px color-mix(in srgb, var(--accent) 60%, transparent); }
-}
-.mascot-layer[data-aura="lv5"] .mascot {
-  animation: aura-pulse 3s ease-in-out infinite;
-  border-radius: 50%;
-}
-.mascot-layer[data-aura="lv8"] .mascot {
-  animation: aura-pulse 2s ease-in-out infinite;
-  border-radius: 50%;
-  filter: drop-shadow(0 0 6px var(--accent));
-}
-
-/* ===== 宠物空闲小动作 ===== */
-@keyframes anim-blink {
-  0%, 90%, 100% { transform: scaleY(1); }
-  95% { transform: scaleY(0.1); }
-}
-@keyframes anim-look {
-  0%, 100% { transform: translateX(0); }
-  25% { transform: translateX(3px); }
-  75% { transform: translateX(-3px); }
-}
-@keyframes anim-tail {
-  0%, 100% { transform: rotate(0deg); }
-  25% { transform: rotate(8deg); }
-  75% { transform: rotate(-8deg); }
-}
-@keyframes anim-yawn {
-  0%, 80%, 100% { transform: scale(1); }
-  85% { transform: scale(1.08) translateY(-2px); }
-  90% { transform: scale(1.05) translateY(-1px); }
-}
-@keyframes anim-stretch {
-  0%, 100% { transform: scale(1) translateY(0); }
-  30% { transform: scale(1.06) translateY(-3px); }
-  60% { transform: scale(1.03) translateY(-1px); }
-}
-.mascot.anim-blink { animation: anim-blink 0.4s ease; }
-.mascot.anim-look { animation: anim-look 1.5s ease; }
-.mascot.anim-tail { animation: anim-tail 1.2s ease; }
-.mascot.anim-yawn { animation: anim-yawn 2s ease; }
-.mascot.anim-stretch { animation: anim-stretch 2.2s ease; }
-
 /* ===== 移动端适配（body.mobile）===== */
 /* 由 JS（platform.ts isMobile）挂载到 body；桌面端不存在该类 → 以下规则全部不生效。
    原 @media (max-width:768px) 布局规则迁入此处，与 JS 判定统一（iPad 横屏 1024px 也走移动布局）。 */
@@ -3674,10 +3685,11 @@ body.mobile .modal.merge-modal { min-width: 0; max-width: 94%; }
 body.mobile .dup-head { flex-wrap: wrap; } /* 域名+用户名 | 条数+按钮 拆两行 */
 body.mobile .dup-title { max-width: 100%; flex: 1; } /* 标题不再占 40% 挤压 URL */
 
-/* 我的密码头部：按钮放不下时折到下一行，整行保持右对齐 */
+/* 我的密码头部：单行复合头部，标题文字隐藏保计数 */
 body.mobile .head-top { flex-wrap: wrap; gap: 8px; }
 body.mobile .head-top .head-left { flex: 1; min-width: 0; } /* 限定 vault 头部，不波及 CategoryManager/StatsPanel */
 body.mobile .head-actions { flex-wrap: wrap; } /* 保留基础 margin-left:auto → 右对齐 */
+body.mobile .head-title-line .head-left h2 { display: none; } /* 仅隐藏复合行标题保计数，不波及 CategoryManager/StatsPanel */
 
 /* 搜索 + 排序：排序下拉拆到搜索框下方整行显示 */
 body.mobile .search-row { flex-wrap: wrap; }
@@ -3690,7 +3702,6 @@ body.mobile .search-row .sort-select {
 /* 筛选抽屉/速查 popover:窄窗口占满内容区宽度 */
 body.mobile .filter-drawer { max-width: 100%; }
 body.mobile .syntax-pop { position: fixed; inset: auto 8px auto 8px; width: auto; z-index: 60; }
-body.mobile .cond-row { flex-wrap: wrap; }
 
 /* ===== 动漫皮肤环境层（AmbientLayer.svelte） =====
    纪律：仅 transform/opacity 动画；禁 backdrop-filter；reduced-motion 全停；移动端藏粒子/吉祥物 */
@@ -3771,195 +3782,35 @@ body.mobile .cond-row { flex-wrap: wrap; }
   background: var(--accent-soft);
 }
 
-/* ===== 宠物层（.mascot-layer，AmbientLayer.svelte） =====
+/* ===== 盾牌健康徽章（2026-12-28 规格 §②）：替代吉祥物。三态色环 + 锁形 + 角标 =====
    独立于 .ambient 的固定层：z 40 在主内容之上、抽屉与弹窗遮罩之下（不压弹窗）；
-   110px 点击热区；待机/悬停/点击互动全由此层承担。
-   纪律：浮动动画占 transform，呼吸/悬停用独立 scale/rotate 属性正交合成；
-   reduced-motion 全停；移动端藏宠物 */
-.mascot-layer {
+   40px 点击热区；red-motion 下脉冲停用；移动端藏徽章 */
+.mascot-layer.badge {
   position: fixed;
+  width: 40px;
+  height: 40px;
   right: 18px;
   bottom: 12px;
-  width: 110px;
-  height: 110px;
   z-index: 40; /* 内容(1)之上；抽屉遮罩(45)/抽屉(50)/弹窗遮罩(60)/解锁遮罩(100)之下 */
-  pointer-events: auto; /* 仅 110px 热区内可点，其余点击穿透 */
+  pointer-events: auto; /* 仅 40px 热区内可点，其余点击穿透 */
   cursor: pointer;
 }
-.mascot-layer .mascot {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 55px; /* 面积 1/4 = 线性半：110px 热区内的显示尺寸，inset+margin 居中 */
-  height: 55px;
-  opacity: 0.7;
-  filter: drop-shadow(0 6px 18px color-mix(in srgb, var(--accent) 40%, transparent));
-  animation: mascot-float 6s ease-in-out infinite, mascot-breathe 3.2s ease-in-out infinite;
-  /* 4.4 鼠标视差：translate 与 transform/scale 动画正交，AmbientLayer 写入 --mascot-x/-y；桌面端专用 */
-  translate: var(--mascot-x, 0px) var(--mascot-y, 0px);
-  transition: translate 0.3s ease-out, opacity 0.2s ease, scale 0.2s ease, rotate 0.2s ease;
-}
-/* 素材 img：撑满包装层并保持比例——缺失此规则会按 256px 内在尺寸溢出视窗 */
-.mascot-layer .mascot-art {
-  display: block;
+.mascot-layer.badge .badge-svg {
   width: 100%;
   height: 100%;
-  object-fit: contain;
-  user-select: none;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.25));
+  transition: transform 0.15s ease;
 }
-@keyframes mascot-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-7px); }
+.mascot-layer.badge:hover .badge-svg { transform: scale(1.08); }
+.mascot-layer.badge .badge-dot { animation: badge-pulse 1.6s ease-in-out infinite; transform-origin: center; }
+@keyframes badge-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
 }
-@keyframes mascot-breathe {
-  0%, 100% { scale: 1 1; }
-  50% { scale: 1.025 0.972; }
-}
-/* 悬停：提亮放大微倾；必须去掉呼吸动画，否则动画的 scale 覆盖 hover 的 scale */
-.mascot-layer[data-mood]:hover .mascot {
-  opacity: 0.9;
-  scale: 1.06;
-  rotate: -3deg;
-  animation: mascot-float 6s ease-in-out infinite;
-}
-/* 点击：跳跃 + 一圈星光（JS 加/删 .burst 触发，0.5s 一次性） */
-.mascot-layer[data-mood].burst .mascot {
-  animation: mascot-burst 0.5s ease-out;
-}
-@keyframes mascot-burst {
-  0% { transform: translateY(0) scale(1); }
-  10% { transform: translateY(2px) scale(0.88, 0.92); }
-  35% { transform: translateY(-22px) scale(1.05, 1.1); }
-  70% { transform: translateY(0) scale(0.92, 0.96); }
-  100% { transform: translateY(0) scale(1); }
-}
-.mascot-sparkles {
-  position: absolute;
-  inset: -8px;
-  pointer-events: none;
-  opacity: 0;
-}
-.mascot-layer[data-mood].burst .mascot-sparkles {
-  opacity: 1;
-  animation: mascot-ring 0.5s ease-out both;
-}
-@keyframes mascot-ring {
-  0% { opacity: 0; }
-  15% { opacity: 1; }
-  100% { opacity: 0; }
-}
-.mascot-sparkles .sp {
-  transform-box: fill-box;
-  transform-origin: center;
-}
-.mascot-layer[data-mood].burst .mascot-sparkles .sp {
-  animation: mascot-spark 0.5s ease-out both;
-  animation-delay: calc(var(--i) * 0.04s);
-}
-@keyframes mascot-spark {
-  0% { opacity: 0; transform: translate(0, 0) scale(0.4); }
-  25% { opacity: 1; }
-  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.9); }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .ambient-blob, .mascot,
-  .mascot-sparkles, .mascot-sparkles .sp {
-    animation: none !important;
-  }
-  .mascot { transform: none !important; scale: none !important; rotate: none !important; }
-  .mascot-layer:hover .mascot { opacity: 0.9; scale: none; rotate: none; }
-  /* 点击不蹦跳，仅静态闪烁一次 */
-  .mascot-layer.burst .mascot { animation: mascot-flash 0.4s ease-out !important; }
-  .mascot-sparkles { display: none !important; }
-  /* 表情契约：reduced-motion 下 worried/sad 头下垂也停用 */
-  .mascot-layer[data-mood="worried"] .mascot, .mascot-layer[data-mood="sad"] .mascot { transform: none !important; rotate: none !important; }
+  .mascot-layer.badge .badge-dot { animation: none; }
 }
-@keyframes mascot-flash {
-  0%, 100% { opacity: 0.5; }
-  50% { opacity: 1; }
-}
-
-/* 表情契约:真实素材脸画死,情绪改由「整只姿态 + 情绪气泡」表达(引擎只改 data-mood) */
-.mascot-layer .mood-bubble {
-  position: absolute;
-  top: 0;
-  right: 0;
-  z-index: 1;
-  width: 26px;
-  height: 26px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--accent) 18%, transparent);
-  font-size: 15px;
-  line-height: 1;
-  pointer-events: none;
-  opacity: 0;
-  transform: scale(0.4);
-  transition: opacity 0.2s ease, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-.mood-bubble::after { content: ""; }
-.mascot-layer[data-mood="happy"] .mood-bubble,
-.mascot-layer[data-mood="worried"] .mood-bubble,
-.mascot-layer[data-mood="sad"] .mood-bubble,
-.mascot-layer[data-mood="sleepy"] .mood-bubble,
-.mascot-layer[data-mood="celebrate"] .mood-bubble { opacity: 1; transform: scale(1); }
-.mascot-layer[data-mood="happy"] .mood-bubble::after { content: "♥"; }
-.mascot-layer[data-mood="worried"] .mood-bubble::after { content: "💦"; }
-.mascot-layer[data-mood="sad"] .mood-bubble::after { content: "💧"; }
-.mascot-layer[data-mood="sleepy"] .mood-bubble::after { content: "💤"; }
-.mascot-layer[data-mood="celebrate"] .mood-bubble::after { content: "✨"; }
-
-/* 气泡信号文字：叠加在吉祥物上方，由 AmbientLayer bubbleText 控制显示 */
-.mascot-layer .bubble-text {
-  position: absolute;
-  bottom: calc(100% + 8px);
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 4px 10px;
-  border-radius: var(--radius-md);
-  background: color-mix(in srgb, var(--surface) 90%, transparent);
-  border: 1px solid var(--border);
-  font-size: var(--text-xs);
-  white-space: nowrap;
-  color: var(--text);
-  animation: bubble-in 0.3s ease;
-  pointer-events: none;
-  z-index: 10;
-}
-@keyframes bubble-in {
-  from { opacity: 0; transform: translateX(-50%) translateY(4px); }
-  to { opacity: 1; transform: translateX(-50%) translateY(0); }
-}
-
-/* 整只姿态:worried/sad 歪头(悬停时被 hover 的 -3deg 覆盖属可接受交互);happy/celebrate 弹跳;sleepy 慢呼吸 */
-/* ponytail: idle 显式规则仅为满足契约测试「六态选择器存在」,动画值与默认一致 */
-.mascot-layer[data-mood="idle"] .mascot {
-  animation: mascot-float 3.2s ease-in-out infinite, mascot-breathe 3.2s ease-in-out infinite;
-}
-.mascot-layer[data-mood="happy"] .mascot {
-  animation: mascot-bob 0.9s ease-in-out infinite, mascot-breathe 3.2s ease-in-out infinite;
-}
-.mascot-layer[data-mood="celebrate"] .mascot {
-  animation: mascot-bob 0.55s ease-in-out 2, mascot-breathe 3.2s ease-in-out infinite;
-}
-.mascot-layer[data-mood="worried"] .mascot,
-.mascot-layer[data-mood="sad"] .mascot {
-  animation: none;
-  rotate: 9deg;
-}
-.mascot-layer[data-mood="sleepy"] .mascot {
-  animation: mascot-float 8s ease-in-out infinite, mascot-breathe 6s ease-in-out infinite;
-}
-@keyframes mascot-bob {
-  0%, 100% { transform: translateY(0) scale(1); }
-  30% { transform: translateY(-9px) scale(1.05); }
-  60% { transform: translateY(-2px) scale(0.98); }
-}
-
-body.mobile .mascot-layer { display: none; }
-body.mobile .mascot { display: none; }
+body.mobile .mascot-layer.badge { display: none; }
 
 /* 宠物快捷面板：宠物上方弹出，toast(200)/弹窗(1000)之下 */
 .pet-panel-backdrop {

@@ -1,4 +1,6 @@
 <script lang="ts">
+  import sealMi from "$lib/brand/seal-mi.json";
+
   let {
     size = 40,
     showWord = true,
@@ -14,7 +16,7 @@
 </script>
 
 <div class="logo-word" style="--logo-size: {size}px">
-  <!-- 图标：密码转盘环 + 解构「密」字笔画（宀·山·心） -->
+  <!-- 图标：密码转盘环 + 小篆「密」字形（開元小篆 U+3EA75，见 src/lib/brand/seal-mi.json） -->
   <svg
     class="seal"
     width={size}
@@ -47,32 +49,8 @@
     <!-- 缺口刻度点（转盘指针） -->
     <circle cx="52.5" cy="12.5" r="2.1" fill="var(--accent)" />
 
-    <!-- 解构「密」字笔画：宀（横·点·钩）+ 山（三竖）+ 心（弧） -->
-    <g
-      stroke="url(#seal-grad)"
-      stroke-width="2.4"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      fill="none"
-    >
-      <!-- 宀 · 横 -->
-      <line x1="20.5" y1="24.5" x2="43.5" y2="24.5" />
-      <!-- 宀 · 点 -->
-      <line x1="24.5" y1="19" x2="24.5" y2="22" />
-      <!-- 宀 · 钩 -->
-      <path d="M43.5 24.5 a7.2 7.2 0 0 1 -5.6 6.2" />
-      <!-- 山 · 三竖 -->
-      <line x1="27" y1="35.5" x2="27" y2="43" />
-      <line x1="32" y1="35.5" x2="32" y2="45.5" />
-      <line x1="37" y1="35.5" x2="37" y2="43" />
-      <!-- 心 · 底弧 -->
-      <path d="M27.5 45 q4.5 4.5 9 0" />
-    </g>
-
-    <!-- 左下加密点阵（轻量密钥隐喻） -->
-    <circle cx="13.5" cy="46.5" r="1.5" fill="var(--accent)" fill-opacity="0.6" />
-    <circle cx="13.5" cy="51.5" r="1.5" fill="var(--accent)" fill-opacity="0.6" />
-    <circle cx="18" cy="51.5" r="1.5" fill="var(--accent)" fill-opacity="0.6" />
+    <!-- 小篆「密」：渐变填充（随主题；透明底上禁纯白） -->
+    <path d={sealMi.d} fill="url(#seal-grad)" />
   </svg>
 
   <!-- 文字块：「密语」渐变 + CIPHER 宽字距副标 -->

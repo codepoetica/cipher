@@ -82,9 +82,9 @@
         <p class="field-hint" id="gp-blur-lock-hint">窗口失去焦点后经过该秒数自动锁定，0 = 禁用</p>
       </div>
       <div class="field">
-        <label for="gp-rotation">密码到期（天）</label>
+        <label for="gp-rotation">久未变更提醒（天）</label>
         <input id="gp-rotation" type="number" inputmode="numeric" min="0" bind:value={rotation} aria-describedby="gp-rotation-hint" />
-        <p class="field-hint" id="gp-rotation-hint">超过该天数未换密码即提醒，0 = 关闭提醒</p>
+        <p class="field-hint" id="gp-rotation-hint">密码超过该天数未变更时提醒，0 = 关闭提醒</p>
       </div>
     </div>
   </div>
@@ -96,13 +96,6 @@
       <span class="check-text">
         <span class="check-title">紧凑列表</span>
         <span class="check-desc">条目列表使用紧凑模式，一屏展示更多</span>
-      </span>
-    </label>
-    <label class="check-row">
-      <input id="game-behavior" type="checkbox" bind:checked={gameBehavior} onchange={() => void saveSettings()} />
-      <span class="check-text">
-        <span class="check-title">宠物生活感</span>
-        <span class="check-desc">空闲小动作与关键时刻气泡示意</span>
       </span>
     </label>
     {#if !isMobile}

@@ -422,6 +422,12 @@
     }
     for (const i of issues) {
       if (dupGroup !== undefined && i === "reused") continue;
+      if (i === "expired") {
+        // 「到期」改述为真实未变更天数（spec ①）：总年龄而非超阈部分
+        const days = Math.max(1, Math.floor(Date.now() / 1000 / 86_400) - Math.floor(entry.password_changed_at / 86_400));
+        out.push({ key: "issue:expired", kind: "issue", label: `${days} 天`, icon: ISSUE_ICONS.expired ?? "clock", cls: "expired", hint: `密码已 ${days} 天未变更，超过提醒阈值` });
+        continue;
+      }
       out.push({ key: `issue:${i}`, kind: "issue", label: ISSUE_LABELS[i] ?? i, icon: ISSUE_ICONS[i] ?? "alert", cls: i, hint: ISSUE_LABELS[i] ?? i });
     }
     return out;
@@ -538,7 +544,7 @@
                 onclick={(e) => { e.stopPropagation(); onDupBadge?.(); }}
               ><Icon name={chip.icon} size={11} /> {chip.label}</button>
             {:else}
-              <span class="issue-badge {chip.cls}"><Icon name={chip.icon} size={11} /> {chip.label}</span>
+              <span class="issue-badge {chip.cls}" title={chip.hint}><Icon name={chip.icon} size={11} /> {chip.label}</span>
             {/if}
           {/each}
           {#if issueChips.length > 2}

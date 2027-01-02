@@ -326,7 +326,10 @@
 
   onMount(() => {
     window.addEventListener("keydown", onKeydown);
-    return () => window.removeEventListener("keydown", onKeydown);
+    return () => {
+      window.removeEventListener("keydown", onKeydown);
+      clearTimeout(bannerTimer);
+    };
   });
 
   /** 排序：默认=收藏置顶+最近更新；其余按字段降序 */
@@ -715,6 +718,8 @@
   /** I2：冲突横幅「知道了」先请后端清 conflict_flag（需解锁态），再本地消隐。
       后端失败不阻塞消隐（横幅可能于下次启动重现，可再次确认）；暂停相位无旗标，直接消隐 */
   function ackSyncBanner(): void {
+    bannerOpen = false;
+    clearTimeout(bannerTimer);
     if (syncConflict) {
       void api
         .syncAckConflict()
@@ -727,6 +732,18 @@
         });
     } else {
       syncBannerDismissed = true;
+    }
+  }
+
+  /** banner 临时展开态:点铃铛展开,8s 自动收起;同步异常确认后不自动收(用户显式「知道了」) */
+  let bannerOpen = $state(false);
+  let bannerTimer: ReturnType<typeof setTimeout> | undefined;
+  function toggleBanner() {
+    bannerOpen = !bannerOpen;
+    clearTimeout(bannerTimer);
+    // 同步异常（暂停/冲突）需用户显式「知道了」确认，不自动收起；仅备份提醒走 8s 自动收起
+    if (bannerOpen && !((syncPaused || syncConflict) && !syncBannerDismissed)) {
+      bannerTimer = setTimeout(() => (bannerOpen = false), 8_000);
     }
   }
 </script>
@@ -828,13 +845,30 @@
     />
   {:else}
     <div class="content-header vault-header">
-      <div class="head-top">
+      <div class="head-title-line">
         <div class="head-left">
-          <div class="head-title">
-            <h2>{view === "recent" ? "最近使用" : "我的密码"}</h2>
-          </div>
+          <h2>{view === "recent" ? "最近使用" : "我的密码"}</h2>
           <span class="count result-count" aria-live="polite">{(view === "recent" ? recentHistoryEntries : entries).length} 条</span>
         </div>
+        <VaultToolbar
+          bind:query
+          bind:sortBy
+          bind:healthFilter
+          bind:typeFilter
+          bind:category
+          bind:favoriteOnly
+          bind:keyOnly
+          bind:searchInput
+          {health}
+          {typeCounts}
+          {keyCount}
+          {sortedCategories}
+          hasEntries={entries.length > 0}
+          {viewModalsOpen}
+          {onSearchInput}
+          onSearchEnter={openFirstVisible}
+          onClearAll={clearSearchConditions}
+        />
         <div class="head-actions">
           {#if multiSelect}
             <button class="btn-secondary" onclick={toggleAll}>
@@ -850,38 +884,27 @@
               <Icon name="x" size={14} /> 取消
             </button>
           {:else}
-            <button class="btn-secondary" onclick={toggleMulti}>
-              <Icon name="check" size={14} /> 多选
-            </button>
-            <button class="btn-primary" onclick={openNew}><Icon name="plus" size={14} /> 新增</button>
-            <button class="btn-secondary" onclick={() => (generatorOpen = true)}>
-              <Icon name="dice" size={14} /> 生成密码
+            <button class="btn-icon head-action-btn" title="新增" aria-label="新增" onclick={openNew}><Icon name="plus" size={15} /></button>
+            <button class="btn-icon head-action-btn" title="生成密码" aria-label="生成密码" onclick={() => (generatorOpen = true)}><Icon name="dice" size={15} /></button>
+            <button class="btn-icon head-action-btn" title="多选" aria-label="多选" onclick={toggleMulti}><Icon name="check" size={15} /></button>
+          {/if}
+          {#if ((syncPaused || syncConflict) && !syncBannerDismissed) || backupBanner}
+            <button class="btn-icon head-action-btn banner-bell" title={syncPaused ? "同步已暂停" : syncConflict ? "同步冲突" : "备份提醒"} aria-label={syncPaused ? "同步已暂停" : syncConflict ? "同步冲突" : "备份提醒"} onclick={toggleBanner}>
+              <Icon name="alert" size={15} />
             </button>
           {/if}
         </div>
       </div>
-      <!-- Task 4 接线：搜索/排序/筛选抽屉/条件行整体下沉到 VaultToolbar（组件自身用
-           hasEntries 门控筛选按钮），MainContent 只保留 banner 与列表渲染。
-           Enter → openFirstVisible；清空 → clearSearchConditions（空状态按钮共用同一实现） -->
-      <VaultToolbar
-        bind:query
-        bind:sortBy
-        bind:healthFilter
-        bind:typeFilter
-        bind:category
-        bind:favoriteOnly
-        bind:keyOnly
-        bind:searchInput
-        {health}
-        {typeCounts}
-        {keyCount}
-        {sortedCategories}
-        hasEntries={entries.length > 0}
-        {viewModalsOpen}
-        {onSearchInput}
-        onSearchEnter={openFirstVisible}
-        onClearAll={clearSearchConditions}
-      />
+      {#if bannerOpen && (((syncPaused || syncConflict) && !syncBannerDismissed) || backupBanner)}
+        <div class="compact-banner" role="status">
+          <span>{syncPaused ? "⚠️ 同步已暂停：远程密钥不匹配" : syncConflict ? "⚠️ 同步冲突：本机版本已备份，已采用远程版本" : "尚未导出过加密备份，建议在「设置 → 加密备份」中导出并妥善保管。"}</span>
+          {#if !(syncPaused || syncConflict)}
+            <button class="btn-icon" title="关闭" aria-label="关闭" onclick={() => { backupBanner = false; bannerOpen = false; clearTimeout(bannerTimer); }}><Icon name="x" size={13} /></button>
+          {:else}
+            <button type="button" class="btn-secondary" onclick={ackSyncBanner}>知道了</button>
+          {/if}
+        </div>
+      {/if}
       {#if entries.length > 0}
         {#if health && breachSkipped > 0}
           <div class="banner"><span>⚠️ {breachSkipped} 组前缀因响应过大未检测，结果可能不完整</span></div>
@@ -899,22 +922,6 @@
       {/if}
     </div>
 
-    {#if (syncPaused || syncConflict) && !syncBannerDismissed}
-      <div class="banner" role="status">
-        <span>{syncPaused ? "⚠️ 同步已暂停：远程密钥不匹配" : "⚠️ 同步冲突：本机版本已备份，已采用远程版本"}</span>
-        <button type="button" onclick={ackSyncBanner}>知道了</button>
-      </div>
-    {/if}
-
-    {#if backupBanner}
-      <div class="banner">
-        <Icon name="download" size={15} />
-        <span>尚未导出过加密备份，建议在「设置 → 加密备份」中导出并妥善保管，防止数据丢失。</span>
-        <button class="btn-icon" title="关闭" aria-label="关闭" onclick={() => (backupBanner = false)}>
-          <Icon name="x" size={13} />
-        </button>
-      </div>
-    {/if}
     <div class="content-scroll" bind:this={scrollEl}>
     {#if visibleList.length === 0}
       <div class="empty art-empty">

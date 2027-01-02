@@ -3,7 +3,7 @@
 > **LOGIC:** 构建某个页面时，先查 `design-system/cipher/pages/[page-name].md`。
 > 若该文件存在，其规则**覆盖**本 Master 文件；否则严格遵循以下规则。
 >
-> **状态（2026-12-23）：** 规范已落地并经过第二轮精修：全局 `button` 复位原生背景修复白底关闭钮/白 `?` 钮；`.check-row` 开关统一 off `--border-strong`；吉祥物层 z-index 40 低于弹窗遮罩；表单/详情弹窗采用独立滚动区 + 静态固定页脚（禁用 `vh` 限高）；亮玻璃 α 0.88 / blur 8px（不透明度约 94%）；标题统一 `--font-ui` 600；卡片紧凑化 + 单击打开详情 + `--selection-tint` 选中柔和蓝底 `--selection-bg-soft`；外观缩略卡与生成器滑杆/重摇落地；品牌字母简称与 `icon-paths.ts` 线性图标替代 emoji 图标位。
+> **状态（2026-12-23）：** 规范已落地并经过第二轮精修（详见 `docs/superpowers/specs/2026-12-22-vault-steel-polish-design.md`）：全局 `button` 复位原生背景修复白底关闭钮/白 `?` 钮；`.check-row` 开关统一 off `--border-strong`；吉祥物层 z-index 40 低于弹窗遮罩；表单/详情弹窗采用独立滚动区 + 静态固定页脚（禁用 `vh` 限高）；亮玻璃 α 0.88 / blur 8px（不透明度约 94%）；标题统一 `--font-ui` 600；卡片紧凑化 + 单击打开详情 + `--selection-tint` 选中柔和蓝底 `--selection-bg-soft`；外观缩略卡与生成器滑杆/重摇落地；品牌字母简称与 `icon-paths.ts` 线性图标替代 emoji 图标位。
 
 ---
 

@@ -174,10 +174,10 @@ describe("content_script 智能直填 + 切换", () => {
   });
 
   it("registrable 最佳补全:首轮子串命中同域子域条目时,合并注册域搜索让顶级域名条目胜出", async () => {
-    // t.example.com 页:admin.fat.t.example.com 因「fat.t.example.com ⊃ t.example.com」子串命中首轮,
+    // t.example.com 页:admin.fat.example.com 因「fat.example.com ⊃ t.example.com」子串命中首轮,
     // example.com 条目只在注册域二次搜索中出现;合并去重后 isDomainRoot 排序应选 example.com
-    const E_FAT = { id: "fat", title: "Example 管理", username: "admin@example.com", url: "https://admin.fat.t.example.com", category: "工作", favorite: false, last_used_at: 999 };
-    const E_ROOT = { id: "root", title: "Example", username: "u@example.com", url: "https://example.com", category: "工作", favorite: false, last_used_at: 1 };
+    const E_FAT = { id: "fat", title: "公司 管理", username: "admin@example.com", url: "https://admin.fat.example.com", category: "工作", favorite: false, last_used_at: 999 };
+    const E_ROOT = { id: "root", title: "公司", username: "u@example.com", url: "https://example.com", category: "工作", favorite: false, last_used_at: 1 };
     const chrome0 = installChrome({
       search: [
         { ok: true, data: [E_FAT] },

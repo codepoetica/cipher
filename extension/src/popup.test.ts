@@ -314,7 +314,7 @@ describe("popup 站点优先渲染（当前标签页 github.com）", () => {
       siteEntries: [],
       searchEntries: (q) =>
         q === "example.com"
-          ? [{ id: "top", title: "Example", username: "u@example.com", url: "https://example.com/", category: "工作" }]
+          ? [{ id: "top", title: "公司", username: "u@example.com", url: "https://example.com/", category: "工作" }]
           : [],
     });
     await loadPopup();
@@ -331,15 +331,15 @@ describe("popup 站点优先渲染（当前标签页 github.com）", () => {
   });
 
   it("registrable 最佳补全:首轮子串命中同域子域条目时,合并注册域搜索后顶级域名条目排首位", async () => {
-    // 首轮按 host 搜「t.example.com」:admin.fat.t.example.com 因「fat.t.example.com ⊃ t.example.com」子串命中;
+    // 首轮按 host 搜「t.example.com」:admin.fat.example.com 因「fat.example.com ⊃ t.example.com」子串命中;
     // example.com 条目只在注册域二次搜索中出现,合并去重后 isDomainRoot 排序应使其居首
-    const E_FAT = { id: "fat", title: "Example 管理", username: "admin@example.com", url: "https://admin.fat.t.example.com", category: "工作" };
+    const E_FAT = { id: "fat", title: "公司 管理", username: "admin@example.com", url: "https://admin.fat.example.com", category: "工作" };
     installChromeStub({
       tabUrl: "https://t.example.com/login",
       siteEntries: [E_FAT],
       searchEntries: (q) =>
         q === "example.com"
-          ? [E_FAT, { id: "top", title: "Example", username: "u@example.com", url: "https://example.com/", category: "工作" }]
+          ? [E_FAT, { id: "top", title: "公司", username: "u@example.com", url: "https://example.com/", category: "工作" }]
           : [],
     });
     await loadPopup();
@@ -347,7 +347,7 @@ describe("popup 站点优先渲染（当前标签页 github.com）", () => {
 
     const site = document.getElementById("site-results")!;
     const titles = Array.from(site.querySelectorAll(".result-item .title")).map((t) => t.textContent);
-    expect(titles).toEqual(["Example", "Example 管理"]); // 顶级域名条目胜出且居首
+    expect(titles).toEqual(["公司", "公司 管理"]); // 顶级域名条目胜出且居首
     expect(site.querySelectorAll(".btn-fill").length).toBe(2);
   });
 

@@ -44,8 +44,8 @@ function deferred<T>() {
 
 let onUnlocked: Mock<() => void>;
 
-function renderUnlock() {
-  return render(Unlock, { onUnlocked, manualLock: true });
+function renderUnlock(extra: Record<string, unknown> = {}) {
+  return render(Unlock, { onUnlocked, manualLock: true, ...extra });
 }
 
 function typePassword(input: HTMLElement, value: string) {
@@ -119,5 +119,22 @@ describe("解锁阶段反馈（非阻塞）", () => {
     expect(onUnlocked).not.toHaveBeenCalled();
     // 仍停留在恢复码界面
     expect(screen.getByPlaceholderText("XXXX XXXX XXXX XXXX")).toBeTruthy();
+  });
+});
+
+describe("锁定态生成器入口", () => {
+  it("锁定态生成器入口：unlock 模式渲染按钮且点击上抛 onOpenGenerator", async () => {
+    const onOpenGenerator = vi.fn();
+    renderUnlock({ onOpenGenerator });
+    // findByRole：onMount 异步拉取 hasVault 后表单才就绪（与本文件既有用例的 findBy 等待一致）
+    await fireEvent.click(await screen.findByRole("button", { name: "密码生成器" }));
+    expect(onOpenGenerator).toHaveBeenCalledTimes(1);
+  });
+
+  it("recover 模式不显示生成器入口", async () => {
+    renderUnlock({ onOpenGenerator: vi.fn() });
+    // findByRole：等待表单就绪后点「忘记主密码」切到 recover 模式
+    await fireEvent.click(await screen.findByRole("button", { name: /忘记主密码/ }));
+    expect(screen.queryByRole("button", { name: "密码生成器" })).toBeNull();
   });
 });

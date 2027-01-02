@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * 密语 · 二维码动态流发送端（Phase 1）。
-   * 把加密备份 bytes 编码为动态 QR 流全屏播放，手机端用接收端页面扫描接收。
+   * 把加密备份 bytes 编码为动态 QR 流全屏播放，手机端用 qr-receive 页面扫描接收。
    * 传输内容为 AES-256-GCM 密文，QR 流中旁人扫到也无法解密。
    */
   import { onMount } from "svelte";
@@ -160,7 +160,7 @@
     {#if phase === "idle" || phase === "preparing"}
       <p class="hint">
         将加密备份以动态二维码流发送到手机：<br />
-        1. 接收端页面需另行获取（手机端打开接收页面，本地起服务后手机访问电脑局域网地址）<br />
+        1. 手机浏览器打开接收页面（<span class="mono">qr-receive/index.html</span>，本地起服务后手机访问电脑局域网地址）<br />
         2. 点击「开始传输」，手机摄像头对准屏幕上的二维码<br />
         3. 传输内容为加密密文，扫码过程中旁人无法解密
       </p>

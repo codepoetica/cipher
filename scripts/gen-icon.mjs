@@ -1,70 +1,106 @@
-// 生成应用图标 src-tauri/icons/icon-1024.png：紫色渐变圆角底 + 白色 seal（转盘+解构「密」字，与 Logo.svelte 64-viewBox 图形一致）。
+// 生成应用图标 src-tauri/icons/icon-1024.png：紫色渐变圆角底 + 白色 seal（转盘环 + 小篆「密」字形，与 Logo.svelte 64-viewBox 图形一致）。
 // 本机无 librsvg，SVG→PNG 会退化成黑块，故直接光栅化；4× 超采样抗锯齿，纯 Node（zlib）编码 PNG。
 // 改动图形请编辑本文件后重跑：
 //   node scripts/gen-icon.mjs
 //   npm run tauri icon src-tauri/icons/icon-1024.png
 import { deflateSync } from "node:zlib";
 import { writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+
+const TEAL = [74, 226, 205]; // 青绿:小篆「密」
+
+// 字形真源（与 Logo.svelte 同源，禁在此文件内联第二份 path）
+const sealMi = createRequire(import.meta.url)("../src/lib/brand/seal-mi.json");
 
 const SS = 4; // 超采样倍数
 const SIZE = 1024;
 const GRID = SIZE * SS;
 
-// 64-unit seal 坐标 → 像素：组变换 translate(221,221) scale(9.09)，再乘超采样
-const U = 9.09 * SS;
-const OX = 221 * SS;
+// 64-unit 视窗 → 1:1 全画布(2027-01-02 修正:旧 U=9.09/OX=221 把整组缩进 582px 盒子,是「表盘/字形偏小」的根因;用户最终定稿:纯底+小篆「密」,无表盘无指针点)
+const U = 16 * SS;
+const OX = 0;
 const ux = (u) => OX + u * U;
 const uy = (u) => OX + u * U;
 
 // 背景圆角方块：占画布 92%（四周 4% 透明边距 → dock 里不显大一圈）
-const BG_RECT = { x0: 41 * SS, x1: 983 * SS, y0: 41 * SS, y1: 983 * SS, r: 210 * SS };
+const BG_RECT = { x0: 25.6 * SS, x1: 998.4 * SS, y0: 25.6 * SS, y1: 998.4 * SS, r: 210 * SS };
 
-const STROKE_HW = (3.4 / 2) * U; // 宀/山/心 笔画半宽
+const STROKE_HW = (3.4 / 2) * U; // 笔画半宽（现仅指转盘环笔宽换算基准，保留常量位）
 
 const RING = { cx: 32, cy: 32, r: 27.5, hw: 1.5, start: (-55 * Math.PI) / 180, on: 150, off: 22.8 };
 
-const LINES = [
-  [20.5, 24.5, 43.5, 24.5], // 宀 横
-  [24.5, 19, 24.5, 22], // 宀 点
-  [27, 35.5, 27, 43], // 山 左
-  [32, 35.5, 32, 45.5], // 山 中
-  [37, 35.5, 37, 43], // 山 右
-];
-
-// 宀 钩：M43.5 24.5 a7.2 7.2 0 0 1 -5.6 6.2 → 终点 (37.9,30.7)，sweep=1 圆心 (36.34,23.66)
-const ARC = { cx: 36.34, cy: 23.66, r: 7.2 };
-const ARC_A0 = Math.atan2(24.5 - ARC.cy, 43.5 - ARC.cx);
-const ARC_A1 = Math.atan2(30.7 - ARC.cy, 37.9 - ARC.cx);
-
-// 心：M27.5 45 Q32 49.5 36.5 45，采样为折线测距
-function quadDist(px, py) {
-  let best = Infinity;
-  let px0 = 27.5, py0 = 45;
-  for (let i = 1; i <= 24; i++) {
-    const t = i / 24, it = 1 - t;
-    const x = it * it * 27.5 + 2 * it * t * 32 + t * t * 36.5;
-    const y = it * it * 45 + 2 * it * t * 49.5 + t * t * 45;
-    best = Math.min(best, segDist(px, py, px0, py0, x, y));
-    px0 = x; py0 = y;
+// ---- 小篆「密」字形：扁平化 + 逐行扫描线 span（nonzero）----
+// d 为归一化 64 视窗绝对路径（M/L/C/Z），先扁平成像素坐标轮廓点集，再按行求 inside 区间
+function parseAbsolute(d) {
+  const contours = [];
+  let cur = null;
+  for (const m of d.matchAll(/([MLCZ])([^MLCZ]*)/g)) {
+    const cmd = m[1];
+    const n = m[2].trim().length ? m[2].trim().split(/[\s,]+/).map(Number) : [];
+    if (cmd === "M") { cur = [[ux(n[0]), uy(n[1])]]; contours.push(cur); }
+    else if (cmd === "L") { cur.push([ux(n[0]), uy(n[1])]); }
+    else if (cmd === "C") {
+      const [x0p, y0p] = cur[cur.length - 1];
+      const [x1, y1, x2, y2, x3, y3] = [ux(n[0]), uy(n[1]), ux(n[2]), uy(n[3]), ux(n[4]), uy(n[5])];
+      for (let i = 1; i <= 24; i++) {
+        const t = i / 24, it = 1 - t;
+        cur.push([
+          it*it*it*x0p + 3*it*it*t*x1 + 3*it*t*t*x2 + t*t*t*x3,
+          it*it*it*y0p + 3*it*it*t*y1 + 3*it*t*t*y2 + t*t*t*y3,
+        ]);
+      }
+    } else if (cmd === "Z") { cur = null; }
   }
-  return best;
+  return contours;
+}
+// 图标内字形缩至 28px(Logo.svelte 用 36px;此处缩放不回写真源)
+const GLYPH_SCALE = 44 / 36;
+const CONTOURS = parseAbsolute(sealMi.d).map((c) =>
+  c.map(([x, y]) => [GRID / 2 + (x - GRID / 2) * GLYPH_SCALE, GRID / 2 + (y - GRID / 2) * GLYPH_SCALE])
+);
+// 每行(超采样 y)的 inside 区间表：行中心 yc=y+0.5 处求交叉，winding 非 0 即 inside
+const GLYPH_SPANS = (() => {
+  const edges = [];
+  for (const c of CONTOURS) {
+    for (let i = 0; i < c.length; i++) {
+      const [x0, y0] = c[i], [x1, y1] = c[(i + 1) % c.length];
+      if (y0 !== y1) edges.push([y0, y1, x0, x1]);
+    }
+  }
+  const rows = [];
+  for (let y = 0; y < GRID; y++) {
+    const yc = y + 0.5;
+    const xs = [];
+    for (const [y0, y1, x0, x1] of edges) {
+      if ((y0 <= yc && y1 > yc) || (y1 <= yc && y0 > yc)) {
+        const dir = y1 > y0 ? 1 : -1;
+        xs.push([x0 + ((yc - y0) * (x1 - x0)) / (y1 - y0), dir]);
+      }
+    }
+    xs.sort((p, q) => p[0] - q[0]);
+    const spans = [];
+    let wind = 0, start = 0;
+    for (const [x, dir] of xs) {
+      if (wind === 0) start = x;
+      wind += dir;
+      if (wind === 0) spans.push([start, x]);
+    }
+    rows.push(spans);
+  }
+  return rows;
+})();
+function glyphAlpha(px, py) {
+  const spans = GLYPH_SPANS[py | 0];
+  if (!spans) return 0;
+  for (const [a, b] of spans) if (px >= a && px < b) return 1;
+  return 0;
 }
 
-function segDist(px, py, x0, y0, x1, y1) {
-  const dx = x1 - x0, dy = y1 - y0;
-  const L2 = dx * dx + dy * dy;
-  let t = L2 ? ((px - x0) * dx + (py - y0) * dy) / L2 : 0;
-  t = t < 0 ? 0 : t > 1 ? 1 : t;
-  const qx = x0 + t * dx - px, qy = y0 + t * dy - py;
-  return Math.hypot(qx, qy);
-}
-
-// 渐变：--accent #8577f0 → #6a5ce0 → --seal-deep #4c1d95（对角）
+// 渐变：深色 Steel 底 #1c2030 → #181c2a → #131622（对角，近纯色）
 const STOPS = [
-  [0.0, [133, 119, 240]],
-  [0.55, [106, 92, 224]],
-  [1.0, [76, 29, 149]],
+  [0.0, [43, 56, 86]],
+  [1.0, [27, 36, 58]],
 ];
 function gradColor(t) {
   if (t <= 0) return STOPS[0][1];
@@ -97,39 +133,22 @@ function ringAlpha(px, py) {
   return (s * RING.r * U) % ((RING.on + RING.off) * U) < RING.on * U ? 0.9 : 0;
 }
 
-function arcAlpha(px, py) {
-  const dx = ux(ARC.cx) - px, dy = uy(ARC.cy) - py;
-  const d = Math.hypot(dx, dy);
-  if (Math.abs(d - ARC.r * U) > STROKE_HW) return 0;
-  let ang = Math.atan2(dy, dx);
-  if (ang < ARC_A0) ang += 2 * Math.PI;
-  return ang <= ARC_A1 ? 1 : 0;
-}
-
 function circleAlpha(px, py, cx, cy, r, alpha) {
   return Math.hypot(ux(cx) - px, uy(cy) - py) <= r * U ? alpha : 0;
 }
 
-/** 单个超采样像素的 [r,g,b,a]（直线 alpha，边缘由平均采样得到 AA） */
+
+/** 单个超采样像素的 [r,g,b,a]:底色 → 亮青元素,边缘由平均采样得到 AA */
 function sample(px, py) {
   if (!inRoundedRect(px, py)) return [0, 0, 0, 0];
   const t = ((px - BG_RECT.x0) + (py - BG_RECT.y0)) / (2 * (BG_RECT.x1 - BG_RECT.x0));
   let [r, g, b] = gradColor(t);
-  let a = 0;
-  a = Math.max(a, ringAlpha(px, py));
-  a = Math.max(a, circleAlpha(px, py, 52.5, 12.5, 2.8, 1));
-  for (const [x0, y0, x1, y1] of LINES) {
-    if (segDist(px, py, ux(x0), uy(y0), ux(x1), uy(y1)) <= STROKE_HW) { a = 1; break; }
-  }
-  if (a < 1) a = Math.max(a, arcAlpha(px, py));
-  if (a < 1) a = Math.max(a, quadDist(px, py) <= STROKE_HW ? 1 : 0);
-  a = Math.max(a, circleAlpha(px, py, 13.5, 46.5, 2.2, 0.85));
-  a = Math.max(a, circleAlpha(px, py, 13.5, 51.5, 2.2, 0.85));
-  a = Math.max(a, circleAlpha(px, py, 18, 51.5, 2.2, 0.85));
-  if (a > 0) {
-    r = r * (1 - a) + 255 * a;
-    g = g * (1 - a) + 255 * a;
-    b = b * (1 - a) + 255 * a;
+  // 合成:底色 → 亮青元素(指针点 + 小篆「密」)
+  const fg = glyphAlpha(px, py) ? 1 : 0;
+  if (fg > 0) {
+    r = r * (1 - fg) + TEAL[0] * fg;
+    g = g * (1 - fg) + TEAL[1] * fg;
+    b = b * (1 - fg) + TEAL[2] * fg;
   }
   return [r, g, b, 255];
 }

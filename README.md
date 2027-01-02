@@ -114,6 +114,11 @@ npm run tauri build
 - 建议在「设置 → 紧急恢复码」中生成并妥善保管恢复码——主密码遗忘时可用其重置（重置后原加密数据无法解密，仅恢复访问权）
 - 安装 Chrome 扩展「密语 · Cipher」以启用自动填充
 
+## 第三方字体
+
+- Logo「密」字形来自[開元小篆](https://github.com/frankslin/kaiyuan-small-seal-font)（《說文解字》公版影印本向量化），SIL OFL 1.1 授权。
+- 应用打包字体 [LXGW Seal / 霞鹜篆书](https://github.com/lxgw/LxgwSeal) 同为 SIL OFL 1.1 授权，许可证全文见 [static/fonts/OFL.txt](static/fonts/OFL.txt)。
+
 ## 许可
 
 MIT，详见 [LICENSE](LICENSE)。

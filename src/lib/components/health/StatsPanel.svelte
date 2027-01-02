@@ -36,7 +36,7 @@
       { key: "reused", icon: "repeat", label: "重复", count: h?.reused.length ?? 0 },
       { key: "similar", icon: "link", label: "相似", count: h?.similar.length ?? 0 },
       { key: "stale", icon: "snow", label: "冷门", count: h?.stale.length ?? 0 },
-      { key: "expired", icon: "clock", label: "到期", count: h?.expired.length ?? 0 },
+      { key: "expired", icon: "clock", label: "久未变更", count: h?.expired.length ?? 0 },
       { key: "pwned", icon: "unlock", label: "泄露", count: h?.pwned.length ?? 0 },
     ];
   });
