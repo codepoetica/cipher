@@ -42,6 +42,7 @@
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div class="modal settings-modal" onclick={(e) => e.stopPropagation()}>
     <div class="modal-head">
+      <div class="modal-eyebrow" aria-hidden="true">SETTINGS · 设置</div>
       <h2>设置</h2>
       <button class="btn-icon settings-nav-toggle" title="分类" aria-label="分类" onclick={() => (mobileNavOpen = !mobileNavOpen)}><Icon name="menu" size={15} /></button>
       <button class="btn-icon" title="关闭" aria-label="关闭" onclick={onclose}><Icon name="x" size={15} /></button>

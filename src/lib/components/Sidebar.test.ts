@@ -97,13 +97,25 @@ describe("Sidebar(收敛式)", () => {
     unmount();
   });
 
-  it("品牌锚点与三个分组标签渲染，nav id 集合不变", () => {
+  it("品牌锚点与三个分组标签渲染，nav id 集合不变", async () => {
     const seen: string[] = [];
-    render(Sidebar, { onNav: (id: string) => seen.push(id), onClose });
+    const { container } = render(Sidebar, { onNav: (id: string) => seen.push(id), onClose });
     expect(screen.getByText("密语")).toBeTruthy();
     for (const label of ["保险库", "健康", "更多"]) {
       expect(screen.getByText(label)).toBeTruthy();
     }
     expect(document.querySelector(".sidebar-brand svg")).toBeTruthy();
+
+    // M8：nav id 全集断言——展开安全工具组后点击全部导航，收集 id 比对
+    const expected = ["vault", "recent", "timemachine", "health", "trash", "reused", "dupCards", "stats", "categories", "theme", "settings", "help", "lock"];
+    await fireEvent.click(screen.getByRole("button", { name: /安全工具/ })); // 展开折叠组
+    for (const name of ["我的密码", "最近使用", "时间机器", "健康报告", "垃圾箱", "重复密码", "重复卡片", "统计", "锁定"]) {
+      await fireEvent.click(screen.getByRole("button", { name: new RegExp(name) }));
+    }
+    for (const title of ["分类管理", "切换主题", "设置", "帮助"]) {
+      await fireEvent.click(screen.getByTitle(title));
+    }
+    expect(seen.sort()).toEqual([...expected].sort());
+    expect(container).toBeTruthy();
   });
 });

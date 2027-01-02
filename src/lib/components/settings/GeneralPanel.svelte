@@ -66,21 +66,24 @@
   <div class="set-block">
     <div class="set-title" id="general-heading"><Icon name="sliders" size={14} /> 常规</div>
     <div class="set-grid">
+      <div class="panel-label">锁定</div>
       <div class="field">
         <label for="gp-auto-lock">自动锁定（分钟）</label>
         <input id="gp-auto-lock" type="number" inputmode="numeric" min="0" bind:value={autoLock} aria-describedby="gp-auto-lock-hint" />
         <p class="field-hint" id="gp-auto-lock-hint">超过该时长无操作自动锁定保险库，0 = 不锁定</p>
       </div>
       <div class="field">
-        <label for="gp-clip-clear">剪贴板自动清除（秒）</label>
-        <input id="gp-clip-clear" type="number" inputmode="numeric" min="0" bind:value={clipboardClear} aria-describedby="gp-clip-clear-hint" />
-        <p class="field-hint" id="gp-clip-clear-hint">复制密码后经过该秒数自动清空剪贴板</p>
-      </div>
-      <div class="field">
         <label for="gp-blur-lock">失焦自动锁定（秒）</label>
         <input id="gp-blur-lock" type="number" inputmode="numeric" min="0" bind:value={blurLock} aria-describedby="gp-blur-lock-hint" />
         <p class="field-hint" id="gp-blur-lock-hint">窗口失去焦点后经过该秒数自动锁定，0 = 禁用</p>
       </div>
+      <div class="panel-label">剪贴板</div>
+      <div class="field">
+        <label for="gp-clip-clear">剪贴板自动清除（秒）</label>
+        <input id="gp-clip-clear" type="number" inputmode="numeric" min="0" bind:value={clipboardClear} aria-describedby="gp-clip-clear-hint" />
+        <p class="field-hint" id="gp-clip-clear-hint">复制密码后经过该秒数自动清空剪贴板</p>
+      </div>
+      <div class="panel-label">提醒</div>
       <div class="field">
         <label for="gp-rotation">久未变更提醒（天）</label>
         <input id="gp-rotation" type="number" inputmode="numeric" min="0" bind:value={rotation} aria-describedby="gp-rotation-hint" />

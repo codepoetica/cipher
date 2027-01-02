@@ -26,8 +26,8 @@ describe("首页重设计守护", () => {
     expect(top).toBeLessThanOrEqual(8);
   });
 
-  it("§6.2 解锁输入玻璃分层高光（inset 高光）", () => {
-    expect(CSS).toMatch(/\.unlock-card input\s*\{[^}]*box-shadow:\s*inset 0 1px 0/);
+  it("§6.2 解锁输入玻璃分层高光（全局输入基样式，遗留1 全局化）", () => {
+    expect(CSS).toMatch(/input,\s*select,\s*textarea\s*\{[^}]*box-shadow:\s*inset 0 1px 0/);
   });
 
   it("旧颗粒噪声令牌与样式已移除，新字形场令牌深浅成对", () => {
@@ -65,5 +65,21 @@ describe("首页重设计守护", () => {
       "lib/components/health/HealthPanel.svelte",
       "lib/components/quickpanel/QuickPanel.svelte",
     ]);
+  });
+
+  it("三主弹层眉标就位（深化 D2）", () => {
+    for (const [file, eyebrow] of [
+      ["entry/EntryDetail.svelte", "ENTRY · 条目详情"],
+      ["health/HealthPanel.svelte", "HEALTH · 健康报告"],
+      ["settings/Settings.svelte", "SETTINGS · 设置"],
+    ] as const) {
+      const text = readFileSync(resolve(process.cwd(), "src/lib/components", file), "utf-8");
+      expect(text).toContain("modal-eyebrow");
+      expect(text).toContain(eyebrow);
+    }
+    // 评审 I1：眉标必须独占一行位于标题上方（modal-head 为 flex 行，需换行规则 + 眉标整行占位）
+    expect(CSS).toMatch(/\.modal-head:has\(> \.modal-eyebrow\)\s*\{[^}]*flex-wrap:\s*wrap/);
+    const eyebrowRule = CSS.match(/\.modal-eyebrow\s*\{[^}]*\}/)![0];
+    expect(eyebrowRule).toMatch(/flex:\s*0\s+0\s+100%/);
   });
 });

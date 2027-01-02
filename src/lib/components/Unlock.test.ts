@@ -211,6 +211,9 @@ describe("Unlock 门面改造", () => {
     // jsdom 无法构造 CapsLock 修饰态：以带 getModifierState 的自定义事件对象派发（须冒泡到 form）
     await fireEvent(pw, Object.assign(new Event("keydown", { bubbles: true }), { getModifierState: () => true }));
     expect(await screen.findByText(/大写锁定/)).toBeTruthy();
+    // M9：修饰态解除后提示消失
+    await fireEvent(pw, Object.assign(new Event("keydown", { bubbles: true }), { getModifierState: () => false }));
+    expect(screen.queryByText(/大写锁定/)).toBeNull();
   });
 
   it("6 危险操作与工具为文字链接且分行隔离", async () => {

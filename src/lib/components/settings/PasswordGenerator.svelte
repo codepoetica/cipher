@@ -120,6 +120,7 @@
     padding: 0;
     border: 0;
     background: transparent;
+    box-shadow: none;
     accent-color: var(--accent);
     cursor: pointer;
   }

@@ -193,7 +193,7 @@
   let purgeTarget: SafeEntry | null = $state(null);
   let purgeAllOpen = $state(false);
   /** Task 4 修复轮：展开「更多」菜单的条目 id。v-item 因内联 translateY 形成 stacking context，
-   *  菜单浮层在卡内抬 z-index 无效，必须在包装层抬；不用 :has()（webkitgtk/旧 WKWebView 版本差异风险），
+   *  菜单浮层在卡内抬 z-index 无效，必须在包装层抬；堆叠关键路径不用 :has()（:has 已在非关键样式处解禁，堆叠路径仍规避旧 WebView 差异），
    *  改由 EntryCard.onMoreOpenChange 显式上抛，纯状态驱动，不动虚拟化定位数学。
    *  修复轮 2：误清防护放在子侧发射语义（EntryCard 只报真实开合，挂载/卸载不发
    *  心跳 false）——父侧 handler 若读 menuOpenId 做守卫，该读取发生在子卡 $effect

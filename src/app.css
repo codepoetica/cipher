@@ -114,6 +114,13 @@ html {
   --glass-noise-opacity: 0.035;
   /* GlyphField 字形场令牌（深色基准；亮色在主题块覆盖） */
   --glyphfield-opacity: 0.07;
+  /* 场景化主按钮渐变（评审 M5 令牌化：顶停 #0a815d 对白字对比 ≥4.8:1） */
+  --accent-grad: linear-gradient(180deg, #0a815d, var(--accent));
+  --accent-glow-shadow: 0 6px 18px rgba(4, 120, 87, 0.35);
+  /* 卡片 hover（评审 Minor1 令牌化）：深色基准，亮色在主题块覆盖 */
+  --card-hover-border: rgba(16, 185, 129, 0.4);
+  --shadow-hover: 0 8px 24px rgba(2, 6, 16, 0.45);
+  --seal-fill: #101c2e;
   /* Unlock「保险库之门」场景令牌（深色基准；亮色在主题块覆盖） */
   --unlock-glyph-opacity: 0.12;
   --unlock-glow: rgba(74, 226, 205, 0.13);
@@ -226,6 +233,8 @@ html {
   --unlock-glyph-opacity: 0.08;
   --unlock-glow: rgba(4, 120, 87, 0.1);
   --unlock-vignette: rgba(15, 23, 42, 0.1);
+  /* 卡片 hover（亮色覆盖）：深投影改为浅色系，避免白卡上出现 45% 黑晕 */
+  --shadow-hover: 0 8px 24px rgba(17, 24, 39, 0.18);
   --grid-line: rgba(17, 24, 39, 0.05);
   --seal-deep: #115e59;
 }
@@ -446,6 +455,8 @@ textarea {
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-md);
   background: var(--field);
+  /* 输入分层全局化（首页重设计遗留1）：inset 高光；焦点态由 :focus 规则整体接管 */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
   color: var(--text);
   outline: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.25s ease;
@@ -479,7 +490,8 @@ input:focus,
 select:focus,
 textarea:focus {
   border-color: var(--accent-text);
-  box-shadow: 0 0 0 3px var(--accent-soft), 0 2px 10px rgba(0, 0, 0, 0.08);
+  /* 首槽保持与基样式相同的 inset 槽位，box-shadow 过渡才能平滑插值（评审 Minor4） */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 0 0 3px var(--accent-soft), 0 2px 10px rgba(0, 0, 0, 0.08);
 }
 /* 4.6 聚焦流光：一道强调色渐变扫过输入框（纯 background-image 层，播完自动还原底色；
    排除 checkbox/radio/color 避免在小控件上误扫；reduced-motion 由全局 animation:none 停用） */
@@ -585,24 +597,15 @@ select:focus-visible {
   flex-direction: column;
   gap: 12px;
 }
-/* 门面入场：表单卡错峰上浮一次（reduced-motion 降级） */
+/* 门面入场：表单卡错峰上浮一次 */
 .unlock .unlock-card {
-  border-radius: 14px;
-  animation: card-in 0.45s var(--anim-entry-easing, ease) 0.08s both;
-}
-/* §6.2 输入玻璃分层：inset 高光 + field 底（门面输入控件先行，全局输入打磨另行安排） */
-.unlock-card input {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
-  background: var(--field);
+  animation: card-in 0.45s var(--anim-entry-easing, ease) 0.12s both;
 }
 @keyframes card-in {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
 }
-@media (prefers-reduced-motion: reduce) {
-  .unlock .unlock-card { animation: none; }
-}
-/* 生物识别主按钮：场景化渐变（Global Constraints 白名单内） */
+/* 生物识别主按钮：场景化渐变（令牌化，白名单内） */
 .unlock .btn-biometric {
   display: flex;
   align-items: center;
@@ -614,8 +617,8 @@ select:focus-visible {
   font-size: 14px;
   font-weight: 600;
   color: #fff;
-  background: linear-gradient(180deg, #0d9668, #047857);
-  box-shadow: 0 6px 18px rgba(4, 120, 87, 0.35);
+  background: var(--accent-grad);
+  box-shadow: var(--accent-glow-shadow);
   cursor: pointer;
 }
 .unlock .btn-biometric:hover { filter: brightness(1.06); }
@@ -879,7 +882,7 @@ select:focus-visible {
   font-size: 13.5px;
   letter-spacing: 0.02em;
 }
-/* 生物识别（ghost 描边）：无位移悬停 */
+/* 解锁次级按钮（描边）：无位移悬停 */
 .unlock .btn-secondary {
   border-radius: var(--radius-md);
   padding: 11px;
@@ -895,7 +898,7 @@ select:focus-visible {
   background: var(--hover);
   color: var(--text);
 }
-/* ghost（返回解锁 / 忘记密码）：小字宽距，hover 浮现 accent */
+/* ghost（返回解锁）：小字宽距，hover 浮现 accent */
 .unlock .btn-ghost {
   padding: 6px 8px;
   font-size: 12px;
@@ -956,6 +959,10 @@ main.app-shell.desktop > .content-slot {
 /* 解锁场景(fixed z0)与标题栏同为后绘层级会盖住窗口控制钮；抬标题栏到场景之上 */
 main.app-shell.desktop > .titlebar {
   z-index: 2;
+}
+/* M4：解锁场景不透明底已遮住 ambient 光斑，停掉其空转动画省 GPU */
+.app-shell:has(.unlock-scene) .ambient {
+  display: none;
 }
 main.app-shell.desktop .main {
   flex: 1;
@@ -1160,6 +1167,33 @@ html.accent-transition *::after {
 .health-summary > * {
   position: relative;
   z-index: 1;
+}
+/* 弹层头部 mono 眉标（深化 D2）：与横幅 LOCAL-FIRST 语言同族，装饰元素。
+   评审 I1：眉标须独占一行位于标题上方——modal-head 是 flex 行，借 :has 换行（fail-soft，
+   旧运行时不识别 :has 时退化为旧行内布局；堆叠关键路径仍避免 :has，见 .v-item 注释） */
+.modal-head:has(> .modal-eyebrow) {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.modal-eyebrow {
+  flex: 0 0 100%;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+  margin-bottom: 4px;
+  user-select: none;
+}
+/* 设置面板分组标签（深化 D3）：与 Sidebar 分组同族，面板内用青色小标签 */
+.panel-label {
+  grid-column: 1 / -1;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.24em;
+  color: var(--accent-text);
+  margin-top: 8px;
+  user-select: none;
 }
 .sidebar .lock-btn {
   margin-top: 6px;
@@ -1374,7 +1408,6 @@ html.accent-transition *::after {
 .search-box input {
   width: 100%;
   padding-left: 36px;
-  padding-right: 52px;
 }
 /* ⌘F 快捷键提示（首页重设计）：mono 小字，贴输入框右侧 */
 .search-kbd {
@@ -1395,6 +1428,18 @@ html.accent-transition *::after {
   border: 1px solid var(--border);
   border-radius: 4px;
   padding: 0 4px;
+}
+/* M2：移动端无键盘，快捷键提示隐藏 */
+body.mobile .search-kbd {
+  display: none;
+}
+/* Minor2：display:none 的 kbd 仍参与 :has 匹配——移动端收回 52px 死保留 */
+body.mobile .search-box:has(.search-kbd) input {
+  padding-right: 12px;
+}
+/* M3：只有带 kbd 提示的搜索框才让出右侧空间（垃圾箱搜索不受影响） */
+.search-box:has(.search-kbd) input {
+  padding-right: 52px;
 }
 /* 3.1 搜索聚焦提示条：显示可搜字段与过滤词 */
 .search-anchor {
@@ -1684,7 +1729,7 @@ html.accent-transition *::after {
 /* Task 4 修复轮：v-item 内联 translateY 强制形成 stacking context，菜单浮层在
    entry-card 内抬 z-index 出不去，会被 DOM 靠后的相邻卡整层盖住。
    故在包装层抬升（EntryCard.onMoreOpenChange 上抛驱动，见 MainContent.menuOpenId）。
-   不用 .v-item:has(.entry-card.menu-open)：:has() 在 webkitgtk/旧 WKWebView 上有版本差异，
+   堆叠关键路径不用 .v-item:has(.entry-card.menu-open)（:has 已在非关键样式处解禁——搜索提示/ambient 熄灯/眉标换行；堆叠路径仍规避旧 WebView 差异），
    失效形态是浮层被盖，宁可显式状态。 */
 .v-item.more-open {
   z-index: 30;
@@ -1740,8 +1785,8 @@ html.accent-transition *::after {
   box-shadow: var(--shadow-sm);
 }
 .entry-card:hover {
-  border-color: var(--border-hover);
-  box-shadow: var(--shadow-md);
+  border-color: var(--card-hover-border);
+  box-shadow: var(--shadow-hover);
 }
 .entry-card:focus-within {
   box-shadow: var(--focus-ring), var(--shadow-md);
@@ -1768,7 +1813,12 @@ html.accent-transition *::after {
   height: 40px;
   margin-top: 1px;
   border-radius: var(--radius-md);
-  background: var(--selection-tint);
+  /* 印章气质（深化 D1）：双背景渐变描边方章 + 内高光，呼应 Logo 印章语言 */
+  border: 1px solid transparent;
+  background-image: linear-gradient(var(--seal-fill, #101c2e), var(--seal-fill, #101c2e)), linear-gradient(135deg, #047857, #0f766e);
+  background-origin: padding-box;
+  background-clip: padding-box, border-box;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
   color: #fff;
   display: flex;
   align-items: center;
@@ -1901,6 +1951,7 @@ html.accent-transition *::after {
   overflow: hidden;
 }
 .meta-user {
+  font-family: var(--font-mono);
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -2349,8 +2400,11 @@ html.accent-transition *::after {
 }
 /* 新建 CTA 渐变（首页重设计）：渐变仅限场景化主按钮（白名单），空库引导 CTA 是其中之一 */
 .empty-actions .btn-primary {
-  background: linear-gradient(180deg, #0d9668, #047857);
-  box-shadow: 0 6px 18px rgba(4, 120, 87, 0.35);
+  background: var(--accent-grad);
+  box-shadow: var(--accent-glow-shadow);
+}
+.empty-actions .btn-primary:hover {
+  filter: brightness(1.06);
 }
 .empty-dest {
   margin-top: -4px;
